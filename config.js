@@ -8,8 +8,13 @@ export default {
   prefix:      '.',      // Commands start with '.'  e.g. .ping  .help
 
   // Your WhatsApp number — international format, NO '+' or spaces
-  // Example: +91 98765 43210  →  'YOUR_NUMBER_HERE'
   ownerNumber: 'YOUR_NUMBER_HERE',  // e.g. 'YOUR_NUMBER_HERE' (country code + number, no + or spaces)
+
+  // Groq AI Configuration
+  // Get an API key from https://console.groq.com/keys
+  // You can also export GROQ_API_KEY in your environment
+  groqApiKey: process.env.GROQ_API_KEY || 'YOUR_GROQ_API_KEY',
+  groqModel:  'llama-3.3-70b-versatile', // or 'qwen/qwen3.8-27b' / 'llama-3.1-8b-instant'
 
   // PRIVATE MODE
   // true  → Only numbers in allowedNumbers (+ ownerNumber) can use the bot
