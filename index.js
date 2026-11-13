@@ -30,7 +30,7 @@ import { isChatDisabled } from './utils/chatfilter.js';
 
 // ── Handlers ──────────────────────────────────────────────────────────────────
 import { handleStickerCommand } from './handlers/sticker.js';
-import { handlePing, handleAlive, handleInfo, handleStats, handleHelp, handleToImg, handlePublic, handlePrivate, handleMode, handleIgnore, handleUnignore, handleIgnoreList, handleDisable, handleEnable, handleDisabledList } from './handlers/general.js';
+import { handlePing, handleAlive, handleInfo, handleStats, handleHelp, handleOwnerHelp, handleDonate, handleToImg, handlePublic, handlePrivate, handleMode, handleIgnore, handleUnignore, handleIgnoreList, handleDisable, handleEnable, handleDisabledList } from './handlers/general.js';
 import { handleTagAll, handleKick, handlePromote, handleDemote } from './handlers/group.js';
 import { handleCertificate } from './handlers/certificate.js';
 import { handleQR } from './handlers/qr.js';
@@ -61,8 +61,8 @@ async function handleMessage(sock, msg) {
   const BARE_CMDS = ['sticker', 'certify', 'certificate', 'qr', 'insta', 'pet', 'petpet', 'ai', 'groq', 'thinksay', 'think', 'gay', 'rainbow'];
   const isBareCmd = BARE_CMDS.some(cmd => new RegExp(`^${cmd}(\\s|$)`, 'i').test(text));
 
-  // Natural conversational triggers for Groq AI: "hey p" or "yo" (case insensitive)
-  const groqNaturalMatch = text.match(/^(?:hey\s+p|yo)(?:[\s,!?]+|$)(.*)/is);
+  // Natural conversational triggers for Groq AI: "hey rick" (or "hey ricke", "rick", "yo", "hey p" fallback)
+  const groqNaturalMatch = text.match(/^(?:hey\s+ricke?|rick|yo|hey\s+p)(?:[\s,!?]+|$)(.*)/is);
 
   // Check if this message is a reply to a message sent by the bot
   // Note: Ignore if msg.key.fromMe is true or if the quoted message was an automated Groq reply
@@ -155,6 +155,9 @@ async function handleMessage(sock, msg) {
       case 'log':
       case 'logs':        await handleStats(sock, msg);               break;
       case 'help':        await handleHelp(sock, msg);                break;
+      case 'ownerhelp':
+      case 'adminhelp':   await handleOwnerHelp(sock, msg);           break;
+      case 'donate':      await handleDonate(sock, msg);              break;
       case 'sticker':     await handleStickerCommand(sock, msg);      break;
       case 'toimg':       await handleToImg(sock, msg);               break;
       case 'certify':

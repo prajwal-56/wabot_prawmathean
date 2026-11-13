@@ -26,19 +26,31 @@ function memMB() {
 
 // ─── Handlers ─────────────────────────────────────────────────────────────────
 
-/** .ping — measures round-trip latency */
+/** .ping — measures actual round-trip latency to WhatsApp servers */
 export async function handlePing(sock, msg) {
-  const jid   = msg.key.remoteJid;
+  const jid = msg.key.remoteJid;
+  const uptime = formatUptime(Date.now() - BOT_START_TIME);
+
+  // Send reaction
+  await sock.sendMessage(jid, { react: { text: '🗿', key: msg.key } }).catch(() => {});
+
   const start = Date.now();
-  // await sock.sendMessage(jid, { text: '🏓 Pong!' }, { quoted: msg });
-  const latency = Date.now() - start;
-  const uptime  = formatUptime(Date.now() - BOT_START_TIME);
-  await sock.sendMessage(jid, { react: { text: '🗿', key: msg.key } });
-  await sock.sendMessage(jid, {
-    text: `🏓 *Pong!*\n\n⚡ *Latency:* ${latency}ms\n⏱️ *Uptime:* ${uptime}`,
+  // Send the message and measure the time it takes for Baileys to transmit & acknowledge with WhatsApp
+  const sent = await sock.sendMessage(jid, {
+    text: `🏓 *Pong!*\n\n⚡ *Latency:* calculating...\n⏱️ *Uptime:* ${uptime}`,
   }, { quoted: msg });
 
+  const latency = Date.now() - start;
 
+  // Edit the message with the measured round-trip latency
+  if (sent?.key) {
+    await sock.sendMessage(jid, {
+      text: `🏓 *Pong!*\n\n⚡ *Latency:* ${latency}ms\n⏱️ *Uptime:* ${uptime}`,
+      edit: sent.key,
+    }).catch(async () => {
+      // If edit isn't supported in this context, send normal reply
+    });
+  }
 }
 
 /** .alive — simple status check */
@@ -139,6 +151,7 @@ export async function handleHelp(sock, msg) {
       `› \`${p}alive\` — Check if bot is online`,
       `› \`${p}info\` — Bot stats`,
       `› \`${p}stats\` — Usage statistics & user logs`,
+      `› \`${p}donate\` — Support the creator (UPI)`,
       `› \`${p}help\` — This menu`,
       ``,
       `*👥 Group (admins only)*`,
@@ -164,10 +177,69 @@ export async function handleHelp(sock, msg) {
       `› \`${p}tts <text>\` — Text to voice note`,
       ``,
       `*🤖 AI (Groq)*`,
-      `› \`yo <prompt>\` or \`hey p <prompt>\` — Chat with AI`,
+      `› \`hey rick <prompt>\` or \`yo <prompt>\` — Chat with AI`,
       `› \`${p}ai <prompt>\` — Chat with AI`,
       ``,
-      `*👑 Owner* (only P can use this. So, no point in readin this)`,
+      `_Prefix: \`${p}\`_`,
+    ].join('\n'),
+  }, { quoted: msg });
+}
+
+/** .ownerhelp / .adminhelp — full command list including owner-only commands */
+export async function handleOwnerHelp(sock, msg) {
+  const jid = msg.key.remoteJid;
+  const p   = config.prefix;
+  await sock.sendMessage(jid, {
+    text: [
+      `👑 *${config.botName} — All Commands (Admin/Owner View)*`,
+      `Wubba Lubba Dub Dub M\*\*\*\F\*\*\*`,
+      ``,
+      `*🖼️ Sticker*`,
+      `› \`${p}sticker [pack] [author]\` — Image/GIF → sticker`,
+      `› \`${p}toimg\` — Sticker → image`,
+      ``,
+      `*🎨 Generators*`,
+      `› \`certificate <name> <role>\` — Generate a mock certificate`,
+      `› \`qr <text>\` — Generate a scannable QR code`,
+      `› \`${p}thinksay [-s] "think" "say"\` — Think vs Say meme image/sticker`,
+      `› \`gay [-s]\` — Apply rainbow filter over an image/sticker`,
+      ``,
+      `*📋 General*`,
+      `› \`${p}ping\` — Check latency & uptime`,
+      `› \`${p}alive\` — Check if bot is online`,
+      `› \`${p}info\` — Bot stats`,
+      `› \`${p}stats\` — Usage statistics & user logs`,
+      `› \`${p}donate\` — Support the creator (UPI)`,
+      `› \`${p}help\` — Public menu`,
+      `› \`${p}ownerhelp\` / \`${p}adminhelp\` — Full owner menu`,
+      ``,
+      `*👥 Group (admins only)*`,
+      `› \`${p}tagall [msg]\` — Mention all members`,
+      `› \`${p}kick @user\` — Kick a member`,
+      `› \`${p}promote @user\` — Make admin`,
+      `› \`${p}demote @user\` — Remove admin`,
+      `› \`${p}ginfo\` — Show group details`,
+      ``,
+      `*🎮 Fun*`,
+      `› \`${p}calc <expr>\` — Calculator (e.g. \`(5+3)*2\`)`,
+      `› \`${p}flip\` — Flip a coin`,
+      `› \`${p}roll [NdM]\` — Roll dice (e.g. \`2d20\`, \`d100\`)`,
+      `› \`${p}remind <time> <msg>\` — Set a reminder (e.g. \`10m\`, \`1h30m\`)`,
+      `› \`${p}8ball <question>\` — Ask the Magic 8-Ball`,
+      `› \`${p}choose opt1 | opt2 | ...\` — Pick a random option`,
+      ``,
+      `*🌐 Utility*`,
+      `› \`${p}weather [city]\` — Current weather`,
+      `› \`${p}translate <lang> <text>\` — Translate text (alias: \`${p}tr\`)`,
+      `› \`${p}langs\` — List supported language codes (alias: \`${p}languages\`)`,
+      `› \`${p}define <word>\` — Dictionary definition`,
+      `› \`${p}tts <text>\` — Text to voice note`,
+      ``,
+      `*🤖 AI (Groq)*`,
+      `› \`hey rick <prompt>\` or \`yo <prompt>\` — Chat with AI`,
+      `› \`${p}ai <prompt>\` — Chat with AI`,
+      ``,
+      `*👑 Owner Controls*`,
       `› \`${p}mode\` — Toggle Private/Public`,
       `› \`${p}public\` — Switch to Public mode`,
       `› \`${p}private\` — Switch to Private mode`,
@@ -181,6 +253,32 @@ export async function handleHelp(sock, msg) {
       `_Prefix: \`${p}\`_`,
     ].join('\n'),
   }, { quoted: msg });
+}
+
+/** .donate — sends the custom UPI donation QR */
+export async function handleDonate(sock, msg) {
+  const { readFile } = await import('fs/promises');
+  const { join, dirname } = await import('path');
+  const { fileURLToPath } = await import('url');
+
+  const __filename = fileURLToPath(import.meta.url);
+  const __dirname  = dirname(__filename);
+  const qrPath     = join(__dirname, '../assets/donate-qr.png');
+  const jid        = msg.key.remoteJid;
+  const upiId      = config.upiId || 'your_upi_id@bank';
+
+  try {
+    const imgBuf = await readFile(qrPath);
+    await sock.sendMessage(jid, {
+      image: imgBuf,
+      caption: `*Support the Developer*\n\nYou can support the developer by scanning this QR or transferring directly to:\n\n💳 *UPI ID:* \`${upiId}\`\n\nEvery contribution helps keep this bot alive!`,
+    }, { quoted: msg });
+  } catch (err) {
+    // Fallback if image fails to load
+    await sock.sendMessage(jid, {
+      text: `*Support (developer):*\n\nYou can support via UPI:\n💳 *UPI ID:* \`${upiId}\`\n \n\nThanks !\n Goodbye.`,
+    }, { quoted: msg });
+  }
 }
 
 /** .toimg — convert a quoted sticker back to PNG */
