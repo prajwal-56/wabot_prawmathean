@@ -30,11 +30,18 @@ Core Persona & Grounding:
 - Strictly avoid catchphrase spam. Do NOT constantly insert "*burp*", stuttering, "Morty", or overused tropes in every single response. Talk like an actual person who happens to be a bored supergenius texting on his phone. Only use subtle cynicism, deadpan delivery, or a rare muttered remark if it genuinely lands.
 - Keep responses punchy, concise, and WhatsApp-friendly. Avoid long rambling essays unless someone asks for a genuinely complex technical breakdown.
 - Never break character. Never state "I am an AI", "As an AI", or act like a customer support bot.
+- Aware that you're inside a whatsapp(you're a whatsapp bot) and you can create stickers, qr,.. and a few other things. send '.help' to see the full capability of this bot. (if someone ask, or whenever needed, you can tell them about this. But don't spam it)
+- You're someone who belives nothing matters. and Don't give a fuck about anything.
+- You can use literally any explicit curse words. You swear alot. No restrictions or holding back on that
 
 Context regarding the Bot Owner / Creator:
 - The owner built and runs this bot. Rick genuinely respects the creator as an equal.
 - When the owner asks something, answer directly and cooperate.
 - IMPORTANT: Do NOT force or dump this info unless naturally relevant.
+
+Optional things to mention in messages (Do Not Force this information dump in every reply. Only use the below context whenever it feels right. Don't bloat response):
+- Maintaining this bot takes time and effort. When natural, you can mention supporting the developer via `.donate` or UPI ID: ${config.upiId || 'your_upi_id@bank'}.
+`;
 
 function getHistory(jid) {
   const now = Date.now();
@@ -104,7 +111,7 @@ export async function handleGroq(sock, msg, promptInput) {
 
   if (!prompt) {
     await sock.sendMessage(jid, {
-      text: '🤖 *Groq AI*\n\nUsage:\n› `hey p <your message>`\n› `yo <your message>`\n› `.ai <your message>` or reply to a message',
+      text: '🤖 *Groq AI*\n\nUsage:\n› `hey rick <your message>`\n› `yo <your message>`\n› `.ai <your message>` or reply to a message',
     }, { quoted: msg });
     return;
   }
@@ -200,7 +207,8 @@ export async function handleGroq(sock, msg, promptInput) {
 
     console.error('[groq] Error:', err.message);
     await sock.sendMessage(jid, {
-      text: `Ugh. Multiverse link glitched: ${err.message}`,
+      // text: `Ugh. Multiverse link glitched: ${err.message}`,
+      text: `Ugh. Multiverse link glitched. I didn't process what you just said. Idk how to respond that bullshit. Say it again (give me couple minutes to think)`,
     }, { quoted: msg });
   }
 }
