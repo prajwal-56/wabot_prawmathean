@@ -1,30 +1,43 @@
 // ============================================================
 //  Bot Configuration
 // ============================================================
+import './utils/env.js';
+
+const parseList = (val, fallback = []) => {
+  if (!val) return fallback;
+  return val
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
+};
 
 export default {
-  botName:     'waBot',
+  botName:     process.env.BOT_NAME || 'Rick Sanchez C-137',
   version:     '2.0.0',
-  prefix:      '.',      // Commands start with '.'  e.g. .ping  .help
+  prefix:      process.env.BOT_PREFIX || '.', // Commands start with '.' e.g. .ping .help
 
-  // Your WhatsApp number — international format, NO '+' or spaces
-  ownerNumber: 'YOUR_NUMBER_HERE',  // e.g. 'YOUR_NUMBER_HERE' (country code + number, no + or spaces)
+  // Owner WhatsApp numbers / LIDs — international format, NO '+' or spaces
+  // Can be configured via OWNER_NUMBERS in .env (comma-separated)
+  ownerNumbers: parseList(process.env.OWNER_NUMBERS, [
+    'YOUR_OWNER_NUMBER_HERE',
+  ]),
+  ownerNumber: process.env.OWNER_NUMBER || 'YOUR_OWNER_NUMBER_HERE',
+  ownerLid:    process.env.OWNER_LID || '',
 
   // Groq AI Configuration
   // Get an API key from https://console.groq.com/keys
-  // You can also export GROQ_API_KEY in your environment
-  groqApiKey: process.env.GROQ_API_KEY || 'YOUR_GROQ_API_KEY',
-  groqModel:  'llama-3.3-70b-versatile', // or 'qwen/qwen3.8-27b' / 'llama-3.1-8b-instant'
+  groqApiKey: process.env.GROQ_API_KEY || '',
+  groqModel:  process.env.GROQ_MODEL || 'qwen/qwen3.8-27b',
+
+  // Donation / Support UPI
+  upiId: process.env.UPI_ID || '',
 
   // PRIVATE MODE
   // true  → Only numbers in allowedNumbers (+ ownerNumber) can use the bot
   // false → Anyone can use the bot
-  private: false,
+  private: process.env.BOT_PRIVATE === 'true',
 
   // Numbers allowed to use the bot when private: true
   // ownerNumber is ALWAYS allowed regardless of this list
-  allowedNumbers: [
-    'YOUR_NUMBER_HERE',  // add your number here
-    // '91XXXXXXXXXX', // add a friend here if needed
-  ],
+  allowedNumbers: parseList(process.env.ALLOWED_NUMBERS, []),
 };
