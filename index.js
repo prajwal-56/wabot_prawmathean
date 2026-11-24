@@ -32,6 +32,7 @@ import { initReminders } from './utils/reminderStore.js';
 
 // ── Handlers ──────────────────────────────────────────────────────────────────
 import { handleStickerCommand } from './handlers/sticker.js';
+import { handleAudioStickerCommand, handleAudioStickerSessionMessage } from './handlers/audiosticker.js';
 import { handlePing, handleAlive, handleInfo, handleStats, handleHelp, handleOwnerHelp, handleDonate, handleToImg, handlePublic, handlePrivate, handleMode, handleIgnore, handleUnignore, handleIgnoreList, handleDisable, handleEnable, handleDisabledList, handleWhoAmI, handleDisableCommand, handleEnableCommand, handleDisabledCommandsList } from './handlers/general.js';
 import { handleTagAll, handleKick, handlePromote, handleDemote } from './handlers/group.js';
 import { handleCertificate } from './handlers/certificate.js';
@@ -77,7 +78,7 @@ async function handleMessage(sock, msg) {
 
   const prefixRe  = new RegExp(`^\\${config.prefix}`, 'i');
   // const BARE_CMDS = ['sticker', 'certify', 'certificate', 'qr', 'insta', 'pet', 'petpet', 'ai', 'groq', 'thinksay', 'think', 'gay', 'rainbow', 'give'];
-  const BARE_CMDS = ['sticker', 'certify', 'certificate', 'qr', 'insta', 'pet', 'petpet', 'ai', 'groq', 'thinksay', 'think', 'gay', 'rainbow'];
+  const BARE_CMDS = ['sticker', 'audiosticker', 'as', 'asticker', 'stickeraudio', 'audiostick', 'astick', 'certify', 'certificate', 'qr', 'insta', 'pet', 'petpet', 'ai', 'groq', 'thinksay', 'think', 'gay', 'rainbow'];
   const isBareCmd = BARE_CMDS.some(cmd => new RegExp(`^${cmd}(\\s|$)`, 'i').test(text));
 
   // Natural conversational triggers for Groq AI: "hey rick" (or "hey ricke", "rick", "yo", "hey p" fallback)
@@ -95,6 +96,11 @@ async function handleMessage(sock, msg) {
 
   // Trigger AI if user replied to a message from the bot (and didn't issue another command)
   const isReplyToBot = Boolean(isQuotedFromBot);
+
+
+  // Check if an active audio sticker session wants to consume this incoming message
+  const handledByAudioSession = await handleAudioStickerSessionMessage(sock, msg);
+  if (handledByAudioSession) return;
 
   if (!prefixRe.test(text) && !isBareCmd && !groqNaturalMatch && !isReplyToBot) return;
 
@@ -196,6 +202,13 @@ async function handleMessage(sock, msg) {
       case 'adminhelp':   await handleOwnerHelp(sock, msg);           break;
       case 'donate':      await handleDonate(sock, msg);              break;
       case 'sticker':     await handleStickerCommand(sock, msg);      break;
+      case 'audiosticker':
+      case 'asticker':
+      case 'saudio':
+      case 'astic':
+      case 'astick':
+      case 'ass':
+      case 'stickeraudio': await handleAudioStickerCommand(sock, msg, args); break;
       case 'toimg':       await handleToImg(sock, msg);               break;
       case 'certify':
       case 'certificate': await handleCertificate(sock, msg, args);   break;

@@ -139,6 +139,7 @@ export async function handleHelp(sock, msg) {
       ``,
       `*🖼️ Sticker & Media*`,
       `› \`${p}sticker [pack] [author]\` — Image/GIF → sticker`,
+      `› \`${p}audiosticker [pack] [author]\` — [Create a sticker with audio]\nVideo/Image + Audio → sticker with sound`,
       `› \`${p}toimg\` — Sticker → image`,
       `› \`${p}give\` — Reply to view-once media to extract it`,
       ``,
