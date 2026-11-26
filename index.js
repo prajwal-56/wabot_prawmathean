@@ -45,6 +45,7 @@ import { handleThinkSay } from './handlers/thinksay.js';
 import { handleGay } from './handlers/gay.js';
 import { handleGive } from './handlers/viewOnce.js';
 import { handleGroq, handleGroqStats, isRecentGroqMsgId } from './handlers/groq.js';
+import { handleWelcomeCommand, handleWelcomeReply, handleGroupParticipantsUpdate } from './handlers/welcome.js';
 import { trackRequest } from './utils/stats.js';
 import { isCommandDisabled } from './utils/commandControl.js';
 
@@ -101,6 +102,10 @@ async function handleMessage(sock, msg) {
   // Check if an active audio sticker session wants to consume this incoming message
   const handledByAudioSession = await handleAudioStickerSessionMessage(sock, msg);
   if (handledByAudioSession) return;
+
+  // Check if this message is configuring a welcome message
+  const handledByWelcomeReply = await handleWelcomeReply(sock, msg);
+  if (handledByWelcomeReply) return;
 
   if (!prefixRe.test(text) && !isBareCmd && !groqNaturalMatch && !isReplyToBot) return;
 
@@ -243,6 +248,7 @@ async function handleMessage(sock, msg) {
       case 'promote':     await handlePromote(sock, msg, args);       break;
       case 'demote':
       case 'depromote':   await handleDemote(sock, msg, args);        break;
+      case 'welcome':     await handleWelcomeCommand(sock, msg, args); break;
       // ── Fun ────────────────────────────────────────────────────────────────
       case 'calc':        await handleCalc(sock, msg, args);          break;
       case 'flip':        await handleFlip(sock, msg);                break;
@@ -372,6 +378,14 @@ async function connectToWhatsApp() {
       try {
         await rm('./qr.png', { force: true });
       } catch {}
+    }
+  });
+
+  sock.ev.on('group-participants.update', async (event) => {
+    try {
+      await handleGroupParticipantsUpdate(sock, event);
+    } catch (err) {
+      console.error('[group-participants.update] Error:', err);
     }
   });
 

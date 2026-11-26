@@ -36,6 +36,7 @@ const COMMAND_ALIASES = {
   translate: 'translate',
   tr: 'translate',
   tts: 'tts',
+  welcome: 'welcome',
 };
 
 /**
