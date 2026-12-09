@@ -1,6 +1,6 @@
 # 🛠️ Command & Feature Control
 
-This document describes how bot owners can globally enable or disable any feature, tool, or command in **Rick Sanchez C-137 (waBot)**.
+This document describes how bot owners can globally enable or disable any feature, tool, or command in **prawmathean**.
 
 ---
 

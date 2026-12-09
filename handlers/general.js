@@ -134,7 +134,7 @@ export async function handleHelp(sock, msg) {
   await sock.sendMessage(jid, {
     text: [
       ` *${config.botName} — Commands*`,
-      `Wubba Lubba Dub Dub M\*\*\*\F\*\*\*`,
+      `_Modular WhatsApp bot • Stickers, Media, Utilities & AI_`,
       ``,
       `*🖼️ Sticker & Media*`,
       `› \`${p}sticker [pack] [author]\` — Image/GIF → sticker`,
@@ -180,7 +180,7 @@ export async function handleHelp(sock, msg) {
       `› \`${p}define <word>\` — Dictionary definition`,
       `› \`${p}tts <text>\` — Text to voice note`,
       ``,
-      `*🤖 AI (Groq)*`,
+      `*🤖 AI Character — Rick Sanchez (Groq)*`,
       `› \`hey rick <prompt>\` or \`yo <prompt>\` — Chat with AI`,
       `› \`${p}ai <prompt>\` — Chat with AI`,
       ``,
@@ -242,7 +242,7 @@ export async function handleOwnerHelp(sock, msg) {
       `› \`${p}define <word>\` — Dictionary definition`,
       `› \`${p}tts <text>\` — Text to voice note`,
       ``,
-      `*🤖 AI (Groq)*`,
+      `*🤖 AI Character — Rick Sanchez (Groq)*`,
       `› \`hey rick <prompt>\` or \`yo <prompt>\` — Chat with AI`,
       `› \`${p}ai <prompt>\` — Chat with AI`,
       ``,

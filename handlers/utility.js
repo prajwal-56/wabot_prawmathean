@@ -25,7 +25,7 @@ export async function handleWeather(sock, msg, args) {
 
   try {
     const url  = `https://wttr.in/${encodeURIComponent(location)}?format=4`;
-    const res  = await fetch(url, { headers: { 'User-Agent': 'waBot/2.0' } });
+    const res  = await fetch(url, { headers: { 'User-Agent': 'prawmathean/2.0' } });
 
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
 

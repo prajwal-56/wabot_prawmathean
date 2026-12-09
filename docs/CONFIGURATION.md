@@ -1,6 +1,6 @@
 # ⚙️ Configuration & Environment Setup
 
-This document covers all options for setting up environment variables, credentials, permissions, and security settings for **Rick Sanchez C-137 (waBot)**.
+This document covers all options for setting up environment variables, credentials, permissions, and security settings for **prawmathean**.
 
 ---
 
@@ -18,7 +18,7 @@ Open `.env` in your editor and configure the variables:
 # ============================================================
 # Bot Configuration
 # ============================================================
-BOT_NAME="Rick Sanchez C-137"
+BOT_NAME="prawmathean"
 BOT_PREFIX=.
 
 # ============================================================

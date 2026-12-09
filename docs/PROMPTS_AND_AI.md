@@ -1,6 +1,6 @@
 # 🧠 Groq AI Prompts & Scoped Custom Personas
 
-This document explains how the conversational AI engine works in Rick Sanchez C-137, how to edit the base personality, and how to create private, chat-isolated memory contexts that will never leak into other groups or public repositories.
+This document explains how the conversational AI character engine works in **prawmathean** (featuring **Rick Sanchez C-137** as the built-in persona), how to edit the base character prompt, and how to create private, chat-isolated memory contexts that will never leak into other groups or public repositories.
 
 ---
 

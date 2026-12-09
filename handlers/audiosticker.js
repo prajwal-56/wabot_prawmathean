@@ -21,7 +21,7 @@ const sessions = globalThis.__audioStickerSessions;
 
 const SESSION_TIMEOUT_SECONDS = 60;
 const DEFAULT_PACK = 'yo mama so fat';
-const DEFAULT_AUTHOR = 'waBot';
+const DEFAULT_AUTHOR = 'prawmathean';
 
 function getSessionKey(msg, sock) {
   const chat = msg.key.remoteJid;

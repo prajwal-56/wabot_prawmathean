@@ -11,7 +11,7 @@ const logger = pino({ level: 'silent' });
 // First word after command = pack name (no spaces), rest = author name (spaces allowed)
 const COMMAND_REGEX = /^\.?sticker(?:\s+(\S+)(?:\s+(.+))?)?$/i;
 const DEFAULT_PACK = 'yo mama so fat';
-const DEFAULT_AUTHOR = 'waBot';
+const DEFAULT_AUTHOR = 'prawmathean';
 
 export async function handleStickerCommand(sock, msg) {
   try {

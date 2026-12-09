@@ -192,7 +192,7 @@ export async function handleThinkSay(sock, msg, rawArgs) {
 
     if (isSticker) {
       const webpBuffer = await convertToStaticWebP(pngBuffer);
-      const stickerBuffer = await addStickerMetadata(webpBuffer, 'ThinkSay', 'waBot', false);
+      const stickerBuffer = await addStickerMetadata(webpBuffer, 'ThinkSay', 'prawmathean', false);
       await sock.sendMessage(jid, { sticker: stickerBuffer }, { quoted: msg });
 
       const sender = msg.key.participant ?? (msg.key.fromMe ? sock.user?.id : jid);

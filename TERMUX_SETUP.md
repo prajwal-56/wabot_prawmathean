@@ -40,18 +40,23 @@ Clone your repository (or copy it) into the Ubuntu environment:
 
 ```bash
 # Example if cloning from git:
-git clone https://github.com/yourusername/your-bot-repo.git waBot
-cd waBot
+git clone https://github.com/prajwal-56/wabot_prawmathean.git
+cd wabot_prawmathean
 ```
 
 ### 4. Configure the Bot
 
-Edit `config.js` to add your number before starting:
+Copy `.env.example` to `.env` and add your owner number and settings before starting:
 
-```js
-ownerNumber: '919876543210',      // ← Your number (country code + number, no + or spaces)
-private: true,                     // ← true = private mode ON
-allowedNumbers: ['919876543210'],  // ← Numbers allowed to use the bot
+```bash
+cp .env.example .env
+```
+
+```ini
+BOT_NAME=prawmathean
+OWNER_NUMBERS=919876543210       # ← Your number (country code + number, no + or spaces)
+BOT_PRIVATE=true                   # ← true = private mode ON
+ALLOWED_NUMBERS=919876543210       # ← Numbers allowed to use the bot
 ```
 
 ### 5. Install Node Dependencies and Start
@@ -70,5 +75,5 @@ Scan the QR code with your WhatsApp app (Linked Devices → Link a Device).
 If you want the bot to run in the background inside Ubuntu:
 ```bash
 npm install -g pm2
-pm2 start index.js --name wabot
+pm2 start index.js --name prawmathean
 ```

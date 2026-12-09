@@ -1,6 +1,6 @@
-# Rick Sanchez C-137 🤖 (waBot)
+# prawmathean 🤖
 
-A production-ready, feature-rich WhatsApp bot and AI assistant powered by [@whiskeysockets/baileys](https://github.com/WhiskeySockets/Baileys) and [Groq Cloud AI](https://groq.com/).
+A production-ready, modular WhatsApp bot powered by [@whiskeysockets/baileys](https://github.com/WhiskeySockets/Baileys) and [Groq Cloud AI](https://groq.com/) — featuring **Rick Sanchez (C-137)** as its built-in AI character.
 
 Runs lightweight on Linux, Raspberry Pi, Arduino (Ventuno Q / Uno Q), Android (via Termux), VPS, or Docker — **no headless browser needed**.
 
@@ -12,7 +12,7 @@ Runs lightweight on Linux, Raspberry Pi, Arduino (Ventuno Q / Uno Q), Android (v
 - [🚀 Quick Start](#-quick-start)
 - [⚙️ Configuration](#️-configuration)
 - [📚 Documentation Index](#-documentation-index)
-- [🤖 Groq AI Assistant (Rick Sanchez)](#-groq-ai-assistant-rick-sanchez)
+- [🤖 AI Character: Rick Sanchez (C-137)](#-ai-character-rick-sanchez-c-137)
 - [📋 Complete Commands Catalog](#-complete-commands-catalog)
 - [🔒 Access Control & Privacy](#-access-control--privacy)
 - [🛠️ Global Feature Control](#️-global-feature-control)
@@ -24,7 +24,7 @@ Runs lightweight on Linux, Raspberry Pi, Arduino (Ventuno Q / Uno Q), Android (v
 
 ## ✨ Features
 
-- 🧠 **Autonomous Groq AI (Rick Sanchez C-137):** Unfiltered, sharp, Dan Harmon dialogue-style AI with memory, custom chat contexts, and WhatsApp function calling (auto-creates stickers, sets reminders, tags members, generates QR codes).
+- 🧠 **AI Character Engine (featuring Rick Sanchez C-137):** Built-in Rick Sanchez persona powered by Groq Cloud AI, with conversation memory, custom per-chat contexts, and WhatsApp function calling (auto-creates stickers, sets reminders, tags members, generates QR codes).
 - 🖼️ **Full Media Suite:** High-performance WebP stickers (static and animated), `.toimg` sticker extraction, view-once media unmasking (`.give`), and `.petpet` animated patting generators.
 - 🎨 **Meme & Generator Tools:** Mock certificates, QR codes, think-vs-say memes, and rainbow overlay filters.
 - 📸 **Instagram Reels & Video Downloader:** High-quality public reels and video downloads with full audio via `yt-dlp` and `ffmpeg`.
@@ -80,6 +80,7 @@ The bot uses a lightweight, zero-dependency environment loader (`utils/env.js`).
 
 Key `.env` variables:
 ```ini
+BOT_NAME=prawmathean
 BOT_PREFIX=.
 OWNER_NUMBERS=1234567890,9876543210
 GROQ_API_KEY=gsk_your_key_here
@@ -103,9 +104,9 @@ ALLOWED_NUMBERS=1234567890,9876543210,98765432109876
 
 ---
 
-## 🤖 Groq AI Assistant (Rick Sanchez)
+## 🤖 AI Character: Rick Sanchez (C-137)
 
-Rick runs natively inside your WhatsApp chats with persona memory and automatic tool execution.
+**Rick Sanchez** runs as a built-in AI character inside **prawmathean**, complete with conversation memory and automatic WhatsApp tool execution.
 
 ### How to talk to Rick:
 - `hey rick <your message>`

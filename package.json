@@ -1,7 +1,7 @@
 {
-  "name": "wa-sticker-bot",
-  "version": "1.0.0",
-  "description": "WhatsApp bot that converts images and GIFs to stickers",
+  "name": "wabot-prawmathean",
+  "version": "2.0.0",
+  "description": "prawmathean — modular WhatsApp bot with stickers, media tools, group moderation, and AI characters (featuring Rick Sanchez C-137)",
   "type": "module",
   "main": "index.js",
   "scripts": {

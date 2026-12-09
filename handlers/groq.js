@@ -18,7 +18,7 @@ import { loadPrompt, getChatContext } from '../utils/promptManager.js';
 
 const baileyLogger = pino({ level: 'silent' });
 const DEFAULT_STICKER_PACK = 'yo mama so fat';
-const DEFAULT_STICKER_AUTHOR = 'waBot';
+const DEFAULT_STICKER_AUTHOR = 'prawmathean';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = dirname(__filename);

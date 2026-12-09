@@ -324,7 +324,7 @@ async function connectToWhatsApp() {
     logger: pino({ level: 'silent' }),
     auth: state,
     printQRInTerminal: false,
-    browser: ['waBot', 'Chrome', '125.0.0'],
+    browser: [config.botName || 'prawmathean', 'Chrome', '125.0.0'],
     syncFullHistory: false,
     getMessage: async (key) => {
       return messageStore.loadMessage(key.remoteJid, key.id)?.message;

@@ -52,7 +52,7 @@ export async function handlePetpet(sock, msg) {
     console.log('[petpet] animated WebP bytes:', webpBuffer?.length ?? 0);
 
     // Embed sticker metadata
-    const stickerBuffer = await addStickerMetadata(webpBuffer, 'petpet', 'waBot', true);
+    const stickerBuffer = await addStickerMetadata(webpBuffer, 'petpet', 'prawmathean', true);
 
     // Send as sticker
     await sock.sendMessage(jid, { sticker: stickerBuffer }, { quoted: msg });

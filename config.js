@@ -12,7 +12,7 @@ const parseList = (val, fallback = []) => {
 };
 
 export default {
-  botName:     process.env.BOT_NAME || 'Rick Sanchez C-137',
+  botName:     process.env.BOT_NAME || 'prawmathean',
   version:     '2.0.0',
   prefix:      process.env.BOT_PREFIX || '.', // Commands start with '.' e.g. .ping .help
 

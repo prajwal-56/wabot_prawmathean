@@ -147,7 +147,7 @@ export async function handleGay(sock, msg, args = []) {
 
     if (isSticker) {
       const webpBuffer = await convertToStaticWebP(rainbowPng);
-      const stickerBuffer = await addStickerMetadata(webpBuffer, 'Rainbow', 'waBot', false);
+      const stickerBuffer = await addStickerMetadata(webpBuffer, 'Rainbow', 'prawmathean', false);
       await sock.sendMessage(jid, { sticker: stickerBuffer }, { quoted: msg });
 
       const sender = msg.key.participant ?? (msg.key.fromMe ? sock.user?.id : jid);
