@@ -46,7 +46,7 @@ function isWebpAnimated(buf) {
 async function convertVisualToWebpSticker(mediaBuffer, kind, packName, authorName) {
   const isVideo = kind === 'video';
   const rawWebp = isVideo
-    ? await convertToAnimatedWebP(mediaBuffer)
+    ? await convertToAnimatedWebP(mediaBuffer, { maxDuration: MAX_AUDIO_DURATION })
     : await convertToStaticWebP(mediaBuffer);
 
   const isAnimated = isVideo || isWebpAnimated(rawWebp);

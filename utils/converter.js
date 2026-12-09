@@ -10,7 +10,7 @@ const execFileAsync = promisify(execFile);
 // WhatsApp Sticker specifications
 export const MAX_SIZE = 512;
 export const MAX_STICKER_BYTES = 950 * 1024; // 950 KB (safely under WhatsApp's 1MB / 1000KB hard limit for phones)
-export const MAX_ANIM_DURATION_SECONDS = 6; // Max 6 seconds for animated stickers
+export const MAX_ANIM_DURATION_SECONDS = 15; // Default max duration for animated stickers
 
 /**
  * Get video duration in seconds using ffprobe
@@ -81,6 +81,7 @@ async function compressAnimatedWebPWithSharp(webpBuffer) {
     { size: 400, quality: 50, effort: 4 },
     { size: 320, quality: 35, effort: 5 },
     { size: 256, quality: 25, effort: 5 },
+    { size: 192, quality: 20, effort: 5 },
   ];
 
   let currentBuffer = webpBuffer;
@@ -110,8 +111,11 @@ async function compressAnimatedWebPWithSharp(webpBuffer) {
 
 /**
  * Convert an animated GIF/video buffer to an animated WebP.
+ * @param {Buffer} gifBuffer
+ * @param {{ maxDuration?: number }} [options]
  */
-export async function convertToAnimatedWebP(gifBuffer) {
+export async function convertToAnimatedWebP(gifBuffer, options = {}) {
+  const { maxDuration = MAX_ANIM_DURATION_SECONDS } = options;
   const { default: sharp } = await import('sharp');
 
   // Try sharp first (handles real .gif files directly)
@@ -138,19 +142,51 @@ export async function convertToAnimatedWebP(gifBuffer) {
     return webpBuffer;
   } catch (sharpErr) {
     console.log('[converter] sharp animated fallback to ffmpeg:', sharpErr.message);
-    return convertVideoToAnimatedWebP(gifBuffer);
+    return convertVideoToAnimatedWebP(gifBuffer, maxDuration);
   }
+}
+
+/**
+ * Pick compression profile tiers suited for the target clip duration so longer
+ * stickers (up to 25s) fit cleanly under WhatsApp's 950 KB limit without
+ * wasting time on guaranteed-oversized passes.
+ */
+function getAnimatedProfiles(clipDuration) {
+  if (clipDuration <= 7) {
+    return [
+      { fps: 15, size: 512, q: 65, effort: 4 },
+      { fps: 12, size: 400, q: 50, effort: 4 },
+      { fps: 10, size: 320, q: 35, effort: 5 },
+      { fps: 8,  size: 256, q: 25, effort: 5 },
+      { fps: 6,  size: 224, q: 20, effort: 5 },
+    ];
+  }
+  if (clipDuration <= 14) {
+    return [
+      { fps: 12, size: 400, q: 55, effort: 4 },
+      { fps: 10, size: 360, q: 45, effort: 4 },
+      { fps: 8,  size: 320, q: 35, effort: 4 },
+      { fps: 7,  size: 256, q: 28, effort: 5 },
+      { fps: 6,  size: 224, q: 20, effort: 5 },
+    ];
+  }
+  return [
+    { fps: 10, size: 360, q: 45, effort: 4 },
+    { fps: 8,  size: 320, q: 35, effort: 4 },
+    { fps: 7,  size: 256, q: 28, effort: 5 },
+    { fps: 6,  size: 224, q: 22, effort: 5 },
+    { fps: 5,  size: 192, q: 18, effort: 5 },
+  ];
 }
 
 /**
  * Convert a video or MP4 GIF buffer to animated WebP with multi-tier compression.
  * Enforces:
- *   - Max duration: 6s (prevents phone lag and oversized payloads)
+ *   - Duration capped at maxDuration (6-15s default, up to 25s for audio stickers)
  *   - Target size: <= 950 KB (fits WhatsApp mobile limits)
- *   - Max FPS: 14-16 fps (standard for smooth WhatsApp animated stickers)
- *   - Aspect ratio: letterboxed to 512x512 transparent
+ *   - Aspect ratio: letterboxed to 512x512 (or scaled square) transparent
  */
-async function convertVideoToAnimatedWebP(videoBuffer) {
+async function convertVideoToAnimatedWebP(videoBuffer, maxDuration = MAX_ANIM_DURATION_SECONDS) {
   const id        = randomUUID();
   const inputPath = join(tmpdir(), `wabot_in_${id}.mp4`);
   const outPath   = join(tmpdir(), `wabot_out_${id}.webp`);
@@ -159,16 +195,9 @@ async function convertVideoToAnimatedWebP(videoBuffer) {
     await writeFile(inputPath, videoBuffer);
 
     const duration = await getVideoDuration(inputPath);
-    const clipDuration = duration > 0 ? Math.min(duration, MAX_ANIM_DURATION_SECONDS) : MAX_ANIM_DURATION_SECONDS;
+    const clipDuration = duration > 0 ? Math.min(duration, maxDuration) : maxDuration;
 
-    // Multi-tier encoding profiles from high quality to high compression
-    const profiles = [
-      { fps: 15, size: 512, q: 65, effort: 4 },
-      { fps: 12, size: 400, q: 50, effort: 4 },
-      { fps: 10, size: 320, q: 35, effort: 5 },
-      { fps: 8,  size: 256, q: 25, effort: 5 },
-    ];
-
+    const profiles = getAnimatedProfiles(clipDuration);
     let lastWebpBuffer = null;
 
     for (let i = 0; i < profiles.length; i++) {
@@ -193,12 +222,12 @@ async function convertVideoToAnimatedWebP(videoBuffer) {
         '-q:v', String(q),
         '-an',
         outPath,
-      ]);
+      ], { timeout: 60000 });
 
       const candidateBuffer = await readFile(outPath);
       lastWebpBuffer = candidateBuffer;
 
-      console.log(`[converter] video→webp pass ${i + 1}: ${candidateBuffer.length} bytes (fps=${fps}, size=${size}, q=${q})`);
+      console.log(`[converter] video→webp pass ${i + 1} (${clipDuration.toFixed(1)}s): ${candidateBuffer.length} bytes (fps=${fps}, size=${size}, q=${q})`);
 
       if (candidateBuffer.length <= MAX_STICKER_BYTES) {
         return candidateBuffer;
