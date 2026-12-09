@@ -1,4 +1,4 @@
-# prawmathean 🤖
+# prawmathean 
 
 A production-ready, modular WhatsApp bot powered by [@whiskeysockets/baileys](https://github.com/WhiskeySockets/Baileys) and [Groq Cloud AI](https://groq.com/) — featuring **Rick Sanchez (C-137)** as its built-in AI character.
 
@@ -6,35 +6,35 @@ Runs lightweight on Linux, Raspberry Pi, Arduino (Ventuno Q / Uno Q), Android (v
 
 ---
 
-## 📑 Table of Contents
+## Table of Contents
 
-- [✨ Features](#-features)
-- [🚀 Quick Start](#-quick-start)
-- [⚙️ Configuration](#️-configuration)
-- [📚 Documentation Index](#-documentation-index)
-- [🤖 AI Character: Rick Sanchez (C-137)](#-ai-character-rick-sanchez-c-137)
-- [📋 Complete Commands Catalog](#-complete-commands-catalog)
-- [🔒 Access Control & Privacy](#-access-control--privacy)
-- [🛠️ Global Feature Control](#️-global-feature-control)
-- [📸 Instagram Downloader](#-instagram-downloader)
-- [📂 Project Structure](#-project-structure)
-- [❓ Troubleshooting](#-troubleshooting)
-
----
-
-## ✨ Features
-
-- 🧠 **AI Character Engine (featuring Rick Sanchez C-137):** Built-in Rick Sanchez persona powered by Groq Cloud AI, with conversation memory, custom per-chat contexts, and WhatsApp function calling (auto-creates stickers, sets reminders, tags members, generates QR codes).
-- 🖼️ **Full Media Suite:** High-performance WebP stickers (static and animated), `.toimg` sticker extraction, view-once media unmasking (`.give`), and `.petpet` animated patting generators.
-- 🎨 **Meme & Generator Tools:** Mock certificates, QR codes, think-vs-say memes, and rainbow overlay filters.
-- 📸 **Instagram Reels & Video Downloader:** High-quality public reels and video downloads with full audio via `yt-dlp` and `ffmpeg`.
-- 👥 **Group Moderation:** Tag all members (`.tagall`), kick, promote, demote, and group inspection.
-- ⏰ **Natural Reminders:** Set reminders with human durations (`10m`, `1h30m`, `2d`).
-- 🔐 **Zero-Leak Modular Security:** All personal numbers, custom persona rules, API keys, and group memories are decoupled into gitignored files (`.env`, `prompts/*.local.json`).
+- [- Features](#-features)
+- [- Quick Start](#-quick-start)
+- [- Configuration](#️-configuration)
+- [- Documentation Index](#-documentation-index)
+- [- AI Character: Rick Sanchez (C-137)](#-ai-character-rick-sanchez-c-137)
+- [- Complete Commands Catalog](#-complete-commands-catalog)
+- [- Access Control & Privacy](#-access-control--privacy)
+- [- Global Feature Control](#️-global-feature-control)
+- [- Instagram Downloader](#-instagram-downloader)
+- [- Project Structure](#-project-structure)
+- [- Troubleshooting](#-troubleshooting)
 
 ---
 
-## 🚀 Quick Start
+## Features
+
+- **AI Character Engine (featuring Rick Sanchez C-137):** Built-in Rick Sanchez persona powered by Groq Cloud AI, with conversation memory, custom per-chat contexts, and WhatsApp function calling (auto-creates stickers, sets reminders, tags members, generates QR codes).
+- **Full Media Suite:** High-performance WebP stickers (static and animated), `.toimg` sticker extraction, view-once media unmasking (`.give`), and `.petpet` animated patting generators.
+- **Meme & Generator Tools:** Mock certificates, QR codes, think-vs-say memes, and rainbow overlay filters.
+- **Instagram Reels & Video Downloader:** High-quality public reels and video downloads with full audio via `yt-dlp` and `ffmpeg`.
+- **Group Moderation:** Tag all members (`.tagall`), kick, promote, demote, and group inspection.
+- **Natural Reminders:** Set reminders with human durations (`10m`, `1h30m`, `2d`).
+- **Zero-Leak Modular Security:** All personal numbers, custom persona rules, API keys, and group memories are decoupled into gitignored files (`.env`, `prompts/*.local.json`).
+
+---
+
+## Quick Start
 
 ### 1. Prerequisites
 - **Node.js:** v20.x or higher
@@ -74,7 +74,7 @@ A WhatsApp QR code will be generated in your terminal (and saved as `qr.png`). S
 
 ---
 
-## ⚙️ Configuration
+## Configuration
 
 The bot uses a lightweight, zero-dependency environment loader (`utils/env.js`).
 
@@ -93,18 +93,18 @@ ALLOWED_NUMBERS=1234567890,9876543210,98765432109876
 
 ---
 
-## 📚 Documentation Index
+## Documentation Index
 
 | Guide | Description |
 |---|---|
-| ⚙️ **[Configuration & Setup](docs/CONFIGURATION.md)** | Detailed instructions on `.env`, owner privileges, private mode, and WhatsApp LIDs. |
-| 🧠 **[Groq AI Prompts & Scoped Contexts](docs/PROMPTS_AND_AI.md)** | Customizing Rick's system prompt, function calling tools, and confidential group memories. |
-| 🛠️ **[Command & Feature Control](docs/COMMAND_CONTROL.md)** | How to disable/enable specific commands globally via WhatsApp or JSON files. |
-| 📱 **[Termux Setup Guide](TERMUX_SETUP.md)** | Step-by-step setup on Android via Termux and PRoot Ubuntu. |
+| **[Configuration & Setup](docs/CONFIGURATION.md)** | Detailed instructions on `.env`, owner privileges, private mode, and WhatsApp LIDs. |
+| **[Groq AI Prompts & Scoped Contexts](docs/PROMPTS_AND_AI.md)** | Customizing Rick's system prompt, function calling tools, and confidential group memories. |
+| **[Command & Feature Control](docs/COMMAND_CONTROL.md)** | How to disable/enable specific commands globally via WhatsApp or JSON files. |
+| **[Termux Setup Guide](TERMUX_SETUP.md)** | Step-by-step setup on Android via Termux and PRoot Ubuntu. |
 
 ---
 
-## 🤖 AI Character: Rick Sanchez (C-137)
+## AI Character: Rick Sanchez (C-137)
 
 **Rick Sanchez** runs as a built-in AI character inside **prawmathean**, complete with conversation memory and automatic WhatsApp tool execution.
 
@@ -131,9 +131,9 @@ You can provide custom memory and personalized rules for friends in DMs and mult
 
 ---
 
-## 📋 Complete Commands Catalog
+## Complete Commands Catalog
 
-### 🛠️ General & Identity
+### General & Identity
 | Command | Trigger | Description |
 |---|---|---|
 | `.whoami` / `.jid` | `.whoami` | View your phone number, JID, LID, and the current chat JID. |
@@ -145,7 +145,7 @@ You can provide custom memory and personalized rules for friends in DMs and mult
 | `.donate` | `.donate` | Creator's UPI donation QR code. |
 | `.help` | `.help` | Public command menu. |
 
-### 🖼️ Media & View Once
+### Media & View Once
 | Command | Trigger | Description |
 |---|---|---|
 | `.sticker` | `.sticker [pack] [author]` | Converts attached or replied image/GIF to sticker (auto-fits). |
@@ -153,7 +153,7 @@ You can provide custom memory and personalized rules for friends in DMs and mult
 | `.give` | `.give` | Reply to any view-once photo, video, or audio to unmask and extract it. |
 | `.pet` / `.petpet` | `.pet` | Reply to an image/sticker to create an animated hand-patting sticker. |
 
-### 🎨 Generators & Memes
+### Generators & Memes
 | Command | Trigger | Description |
 |---|---|---|
 | `certificate` | `certificate <name> <role>` | Generates a mock framed certificate. |
@@ -161,12 +161,12 @@ You can provide custom memory and personalized rules for friends in DMs and mult
 | `.thinksay` | `.thinksay [-s] "thought" "speech"` | Creates a "What you think vs What you say" meme image or sticker. |
 | `.gay` | `.gay [-s]` | Applies an authentic rainbow pride overlay over an image or sticker. |
 
-### 📸 Social Media
+### Social Media
 | Command | Trigger | Description |
 |---|---|---|
 | `insta` | `insta <url>` or `.insta <url>` | Downloads and forwards public Instagram Reels, posts, or IGTV videos. |
 
-### 👥 Group Moderation *(Admin Only)*
+### Group Moderation *(Admin Only)*
 | Command | Trigger | Description |
 |---|---|---|
 | `.tagall` | `.tagall [announcement]` | Mentions all members in the group chat. |
@@ -175,7 +175,7 @@ You can provide custom memory and personalized rules for friends in DMs and mult
 | `.demote` | `.demote @user` | Demotes an admin back to regular member. |
 | `.ginfo` | `.ginfo` | Displays group creation date, owner, participant count, and description. |
 
-### 🎮 Fun & Utility
+### Fun & Utility
 | Command | Trigger | Description |
 |---|---|---|
 | `.remind` | `.remind <time> <msg>` | Sets a reminder (e.g. `10m`, `1h30m`, `2d`). |
@@ -190,7 +190,7 @@ You can provide custom memory and personalized rules for friends in DMs and mult
 | `.roll` | `.roll [sides]` | Rolls a random dice (e.g. `d20`, `2d6`). |
 | `.choose` | `.choose <a \| b \| c>` | Randomly picks an option. |
 
-### 👑 Owner & Admin Controls
+### Owner & Admin Controls
 | Command | Description |
 |---|---|
 | `.mode` | Toggles between Public and Private mode. |
@@ -209,7 +209,7 @@ You can provide custom memory and personalized rules for friends in DMs and mult
 
 ---
 
-## 🔒 Access Control & Privacy
+## Access Control & Privacy
 
 In **Private Mode** (`BOT_PRIVATE=true` in `.env` or via `.private`), the bot silently ignores unauthorized users. Only:
 1. Numbers in `OWNER_NUMBERS`
@@ -227,7 +227,7 @@ and add both their phone number and LID to `ALLOWED_NUMBERS` in `.env`.
 
 ---
 
-## 🛠️ Global Feature Control
+## Global Feature Control
 
 Need to turn off view-once extraction (`.give`) or temporarily freeze AI requests due to rate limits?
 
@@ -242,7 +242,7 @@ Or edit `data/disabled_commands.json`.
 
 ---
 
-## 📸 Instagram Downloader
+## Instagram Downloader
 
 The bot uses `yt-dlp` to download Instagram reels and posts with high reliability.
 
@@ -256,7 +256,7 @@ The bot uses `yt-dlp` to download Instagram reels and posts with high reliabilit
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 
 ```
 wabot_prawmathean/
@@ -303,7 +303,7 @@ wabot_prawmathean/
 
 ---
 
-## ❓ Troubleshooting
+## Troubleshooting
 
 | Issue | Resolution |
 |---|---|
@@ -315,7 +315,3 @@ wabot_prawmathean/
 | **QR code keeps refreshing** | Scan quickly from WhatsApp (**Linked Devices > Link a Device**). Ensure your network allows outbound WebSocket connections to WhatsApp servers. |
 
 ---
-
-## 📄 License
-
-This project is licensed under the MIT License.
