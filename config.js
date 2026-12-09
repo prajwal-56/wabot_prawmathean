@@ -29,6 +29,10 @@ export default {
   groqApiKey: process.env.GROQ_API_KEY || '',
   groqModel:  process.env.GROQ_MODEL || 'qwen/qwen3.8-27b',
 
+  // Edge TTS Configuration (rany2/edge-tts)
+  edgeTtsVoice: process.env.EDGE_TTS_VOICE || 'en-US-AndrewMultilingualNeural',
+  edgeTtsBin:   process.env.EDGE_TTS_BIN || '',
+
   // Donation / Support UPI
   upiId: process.env.UPI_ID || '',
 

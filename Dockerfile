@@ -8,6 +8,8 @@ RUN apt-get update && \
     ffmpeg \
     build-essential \
     python3 \
+    python3-pip \
+    && pip3 install --no-cache-dir --break-system-packages edge-tts \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

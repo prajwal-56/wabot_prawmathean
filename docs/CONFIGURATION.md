@@ -39,6 +39,9 @@ OWNER_LID=
 GROQ_API_KEY=your_groq_api_key_here
 GROQ_MODEL=qwen/qwen3.8-27b
 
+# Edge TTS Configuration (optional)
+EDGE_TTS_VOICE=en-US-AndrewMultilingualNeural
+
 # ============================================================
 # Creator Donations / Support
 # ============================================================

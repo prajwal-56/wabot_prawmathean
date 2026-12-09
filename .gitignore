@@ -1,5 +1,6 @@
 # ── Dependencies ──────────────────────────────────────────────────────────────
 node_modules/
+.venv/
 
 # ── WhatsApp Session (NEVER commit — treat like a password) ──────────────────
 auth_info/

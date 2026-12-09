@@ -4,14 +4,19 @@
  * All use free/no-key APIs — Termux and PC friendly.
  */
 
-import { execFile } from 'child_process';
-import { promisify } from 'util';
-import { writeFile, readFile, unlink } from 'fs/promises';
-import { tmpdir } from 'os';
-import { join } from 'path';
-import { randomUUID } from 'crypto';
-
-const execFileAsync = promisify(execFile);
+import config from '../config.js';
+import {
+  DEFAULT_VOICE,
+  MAX_TTS_CHARS,
+  VOICE_PRESETS,
+  clearChatTtsPref,
+  getChatTtsPref,
+  listVoices,
+  parseTtsArgs,
+  resolveVoiceQuery,
+  setChatTtsPref,
+  synthesizeSpeech,
+} from '../utils/tts.js';
 
 // ─── .weather ─────────────────────────────────────────────────────────────────
 
@@ -403,37 +408,60 @@ export async function handleGInfo(sock, msg) {
   }
 }
 
-// ─── .tts ─────────────────────────────────────────────────────────────────────
+// ─── .tts / .voices / .ttsvoice ──────────────────────────────────────────────
+
+function extractQuotedText(msg) {
+  const quoted = msg.message?.extendedTextMessage?.contextInfo?.quotedMessage;
+  if (!quoted) return '';
+  return (
+    quoted.conversation ||
+    quoted.extendedTextMessage?.text ||
+    quoted.imageMessage?.caption ||
+    quoted.videoMessage?.caption ||
+    ''
+  ).trim();
+}
 
 /**
- * .tts <text>   — or reply to a message
- * Generates speech using Google TTS (public, no API key)
- * Sends an audio voice message (PTT)
+ * .tts [-v voice] [-r rate] [-p pitch] [--vol volume] <text>
+ * Uses Microsoft Edge TTS (`rany2/edge-tts`) with multiple neural voices & presets.
+ * Sends a playable WhatsApp voice note (PTT).
  */
 export async function handleTTS(sock, msg, args) {
   const jid = msg.key.remoteJid;
 
-  // Support replying to a message for the text
-  let text;
-  const contextInfo = msg.message?.extendedTextMessage?.contextInfo;
-  if (args.length === 0 && contextInfo?.quotedMessage) {
-    text =
-      contextInfo.quotedMessage?.conversation ||
-      contextInfo.quotedMessage?.extendedTextMessage?.text || '';
-  } else {
-    text = args.join(' ').trim();
+  let parsed;
+  try {
+    parsed = parseTtsArgs(args);
+  } catch (parseErr) {
+    await sock.sendMessage(jid, { text: `❌ ${parseErr.message}` }, { quoted: msg });
+    return;
+  }
+
+  let text = parsed.text;
+  if (!text) {
+    text = extractQuotedText(msg);
   }
 
   if (!text) {
     await sock.sendMessage(jid, {
-      text: '🔊 *Usage:*\n`.tts <text>` — or reply to any message with `.tts`\n\n_Example:_ `.tts Hello everyone!`',
+      text: [
+        '🔊 *Edge TTS Usage:*',
+        '› `.tts <text>` — speak with chat/default voice',
+        '› `.tts` (reply to a message) — speak quoted text',
+        '› `.tts -v <voice> <text>` — choose voice or preset',
+        '› `.tts -r +25% -p -10Hz <text>` — adjust speed & pitch',
+        '',
+        '*Quick presets:* `andrew`, `emma`, `aria`, `brian`, `ryan` (uk), `sonia`, `neerja`, `prabhat`, `midhun` (ml), `madhur` (hi), `keita` (ja), `rick`, `chipmunk`, `demon`, `fast`, `slow`',
+        'Run `.voices [filter]` to search all voices or `.ttsvoice <name>` to set a chat default.',
+      ].join('\n'),
     }, { quoted: msg });
     return;
   }
 
-  if (text.length > 200) {
+  if (text.length > MAX_TTS_CHARS) {
     await sock.sendMessage(jid, {
-      text: '❌ Text is too long. Maximum is *200 characters*.',
+      text: `❌ Text is too long. Maximum is *${MAX_TTS_CHARS} characters*.`,
     }, { quoted: msg });
     return;
   }
@@ -441,59 +469,177 @@ export async function handleTTS(sock, msg, args) {
   try {
     await sock.sendMessage(jid, { react: { text: '⏳', key: msg.key } });
 
-    // Google TTS URL (publicly accessible, no key required)
-    const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=en&client=tw-ob`;
-    const res    = await fetch(ttsUrl, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-        'Referer':    'https://translate.google.com/',
-      },
-    });
+    const chatPref = getChatTtsPref(jid);
+    let voice = chatPref?.voice || config.edgeTtsVoice || DEFAULT_VOICE;
+    let rate = chatPref?.rate || '+0%';
+    let pitch = chatPref?.pitch || '+0Hz';
+    let volume = chatPref?.volume || '+0%';
 
-    if (!res.ok) throw new Error(`TTS fetch failed: HTTP ${res.status}`);
-
-    const mp3Buffer = Buffer.from(await res.arrayBuffer());
-
-    // Convert MP3 to OGG Opus (required for WhatsApp PTT voice notes to play across all devices)
-    const id = randomUUID();
-    const inputMp3 = join(tmpdir(), `tts_${id}.mp3`);
-    const outputOgg = join(tmpdir(), `tts_${id}.ogg`);
-
-    let audioBuffer = mp3Buffer;
-    let mimetype = 'audio/mpeg';
-
-    try {
-      await writeFile(inputMp3, mp3Buffer);
-      await execFileAsync('ffmpeg', [
-        '-y',
-        '-i', inputMp3,
-        '-c:a', 'libopus',
-        '-b:a', '32k',
-        '-vbr', 'on',
-        outputOgg,
-      ]);
-      audioBuffer = await readFile(outputOgg);
-      mimetype = 'audio/ogg; codecs=opus';
-    } catch (ffmpegErr) {
-      console.warn('[tts] ffmpeg conversion warning, falling back to mp3:', ffmpegErr.message);
-    } finally {
-      await unlink(inputMp3).catch(() => {});
-      await unlink(outputOgg).catch(() => {});
+    if (parsed.voiceQuery) {
+      const resolved = await resolveVoiceQuery(parsed.voiceQuery);
+      if (!resolved) {
+        await sock.sendMessage(jid, { react: { text: '❌', key: msg.key } });
+        await sock.sendMessage(jid, {
+          text: `❌ No voice or preset found matching \`${parsed.voiceQuery}\`.\nRun \`.voices ${parsed.voiceQuery}\` to search available voices.`,
+        }, { quoted: msg });
+        return;
+      }
+      if (resolved.voice) voice = resolved.voice;
+      if (resolved.rate) rate = resolved.rate;
+      if (resolved.pitch) pitch = resolved.pitch;
     }
 
+    // Explicit per-message flags override preset defaults
+    if (parsed.rate) rate = parsed.rate;
+    if (parsed.pitch) pitch = parsed.pitch;
+    if (parsed.volume) volume = parsed.volume;
+
+    const { audioBuffer, mimetype } = await synthesizeSpeech({
+      text,
+      voice,
+      rate,
+      pitch,
+      volume,
+    });
+
     await sock.sendMessage(jid, {
-      audio:    audioBuffer,
+      audio: audioBuffer,
       mimetype,
-      ptt:      true,   // sends as playable voice note
+      ptt: true,
     }, { quoted: msg });
 
     await sock.sendMessage(jid, { react: { text: '✅', key: msg.key } });
-
   } catch (err) {
     console.error('[tts] Error:', err.message);
     await sock.sendMessage(jid, { react: { text: '❌', key: msg.key } });
     await sock.sendMessage(jid, {
-      text: '❌ TTS failed. Try again later.',
+      text: `❌ TTS failed: ${err.message}`,
+    }, { quoted: msg });
+  }
+}
+
+/**
+ * .voices [search]
+ * Lists quick presets or searches all Edge TTS neural voices.
+ */
+export async function handleVoices(sock, msg, args) {
+  const jid = msg.key.remoteJid;
+  const query = args.join(' ').trim().toLowerCase();
+
+  try {
+    if (!query) {
+      const chatPref = getChatTtsPref(jid);
+      const currentVoice = chatPref?.voice || config.edgeTtsVoice || DEFAULT_VOICE;
+      const presetLines = [
+        '🎙️ *Quick Voice Presets:*',
+        '› `andrew`, `emma`, `aria`, `ava`, `brian`, `guy`, `christopher`, `ana` (US)',
+        '› `ryan` (`uk`), `sonia` (UK) · `william` (`au`) · `prabhat`, `neerja` (IN)',
+        '› `midhun` (`ml`), `sobhana` (Malayalam) · `madhur` (`hi`), `swara` (Hindi)',
+        '› `pallavi` (`ta`) (Tamil) · `keita` (`ja`), `nanami` (Japanese)',
+        '',
+        '🎭 *Style Effects:* `rick`, `chipmunk`, `demon`, `robot`, `fast`, `slow`',
+        '',
+        `🔊 *Active chat voice:* \`${currentVoice}\``,
+        '_Search all 300+ Microsoft Edge voices with:_ `.voices <lang/name/gender>`',
+        '_Examples:_ `.voices en-GB`, `.voices ml-`, `.voices female`, `.voices Aria`',
+      ];
+      await sock.sendMessage(jid, { text: presetLines.join('\n') }, { quoted: msg });
+      return;
+    }
+
+    const voices = await listVoices();
+    const matches = voices.filter(v =>
+      v.name.toLowerCase().includes(query) ||
+      v.gender.toLowerCase().includes(query) ||
+      v.personalities.toLowerCase().includes(query)
+    );
+
+    if (matches.length === 0) {
+      await sock.sendMessage(jid, {
+        text: `❌ No Edge TTS voices matched \`${query}\`.\nTry a language code like \`en-US\`, \`en-GB\`, \`ml-\`, \`hi-\`, \`ja-\`, or \`female\`.`,
+      }, { quoted: msg });
+      return;
+    }
+
+    const shown = matches.slice(0, 20);
+    const lines = [
+      `🎙️ *Edge TTS Voices matching "${query}"* (${matches.length} found${matches.length > 20 ? ', showing first 20' : ''}):`,
+      '',
+      ...shown.map(v => {
+        const meta = [v.gender, v.personalities].filter(Boolean).join(' • ');
+        return `› \`${v.name}\`${meta ? ` — _${meta}_` : ''}`;
+      }),
+      '',
+      `Use with: \`.tts -v ${shown[0].name} Hello!\``,
+    ];
+
+    await sock.sendMessage(jid, { text: lines.join('\n') }, { quoted: msg });
+  } catch (err) {
+    console.error('[voices] Error:', err.message);
+    await sock.sendMessage(jid, {
+      text: `❌ Could not load Edge TTS voices: ${err.message}`,
+    }, { quoted: msg });
+  }
+}
+
+/**
+ * .ttsvoice [voice|reset]
+ * Shows, sets, or resets the default TTS voice/preset for the current chat.
+ */
+export async function handleTtsVoice(sock, msg, args) {
+  const jid = msg.key.remoteJid;
+  const query = args.join(' ').trim();
+
+  if (!query) {
+    const pref = getChatTtsPref(jid);
+    const active = pref?.voice || config.edgeTtsVoice || DEFAULT_VOICE;
+    const extras = [];
+    if (pref?.rate && pref.rate !== '+0%') extras.push(`rate ${pref.rate}`);
+    if (pref?.pitch && pref.pitch !== '+0Hz') extras.push(`pitch ${pref.pitch}`);
+    await sock.sendMessage(jid, {
+      text: [
+        `🔊 *Current chat TTS voice:* \`${active}\`${extras.length ? ` (${extras.join(', ')})` : ''}`,
+        `Set a new default with \`.ttsvoice <name/preset>\` or reset with \`.ttsvoice reset\`.`,
+        `Available presets: ${Object.keys(VOICE_PRESETS).slice(0, 12).map(k => `\`${k}\``).join(', ')}...`,
+      ].join('\n'),
+    }, { quoted: msg });
+    return;
+  }
+
+  if (query.toLowerCase() === 'reset' || query.toLowerCase() === 'default') {
+    clearChatTtsPref(jid);
+    await sock.sendMessage(jid, {
+      text: `✅ Reset this chat's TTS voice back to default (\`${config.edgeTtsVoice || DEFAULT_VOICE}\`).`,
+    }, { quoted: msg });
+    return;
+  }
+
+  try {
+    const resolved = await resolveVoiceQuery(query);
+    if (!resolved) {
+      await sock.sendMessage(jid, {
+        text: `❌ No voice or preset found matching \`${query}\`. Run \`.voices ${query}\` to search.`,
+      }, { quoted: msg });
+      return;
+    }
+
+    const existing = getChatTtsPref(jid);
+    const newPref = {
+      voice: resolved.voice || existing?.voice || config.edgeTtsVoice || DEFAULT_VOICE,
+      rate: resolved.rate || '+0%',
+      pitch: resolved.pitch || '+0Hz',
+      volume: '+0%',
+      preset: resolved.matchedBy,
+    };
+    setChatTtsPref(jid, newPref);
+
+    await sock.sendMessage(jid, {
+      text: `✅ Default TTS voice for this chat set to \`${newPref.voice}\`${resolved.label ? ` (_${resolved.label}_)` : ''}.`,
+    }, { quoted: msg });
+  } catch (err) {
+    console.error('[ttsvoice] Error:', err.message);
+    await sock.sendMessage(jid, {
+      text: `❌ Could not set TTS voice: ${err.message}`,
     }, { quoted: msg });
   }
 }

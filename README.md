@@ -184,7 +184,9 @@ You can provide custom memory and personalized rules for friends in DMs and mult
 | `.translate` | `.translate <lang> <text>` | Translates text to target language (alias: `.tr`). |
 | `.langs` | `.langs` | Displays list of supported translation language codes. |
 | `.define` | `.define <word>` | Dictionary definition and pronunciation. |
-| `.tts` | `.tts <text>` | Converts text into an audio voice note. |
+| `.tts` | `.tts [-v voice] [-r rate] [-p pitch] <text>` | Converts text into an Edge TTS neural voice note (reply supported). |
+| `.voices` | `.voices [search]` | Lists quick voice presets or searches 300+ Edge TTS voices. |
+| `.ttsvoice` | `.ttsvoice [voice\|reset]` | Shows, sets, or resets the default TTS voice for the current chat. |
 | `.8ball` | `.8ball <question>` | Magic 8-ball fortune response. |
 | `.flip` | `.flip` | Flips a coin (Heads/Tails). |
 | `.roll` | `.roll [sides]` | Rolls a random dice (e.g. `d20`, `2d6`). |
@@ -295,7 +297,8 @@ wabot_prawmathean/
 │   ├── chatfilter.js          # Chat-level disable filter
 │   ├── converter.js           # Image & animated WebP conversion
 │   ├── metadata.js            # Sticker EXIF metadata injection
-│   └── stats.js               # Usage analytics & leaderboard
+│   ├── stats.js               # Usage analytics & leaderboard
+│   └── tts.js                 # Edge TTS synthesis & voice preset manager
 ├── assets/                    # Static templates, fonts & donation QR
 ├── data/                      # Local persistent JSON stores (gitignored)
 └── auth_info/                 # WhatsApp multi-file auth credentials (gitignored)

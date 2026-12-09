@@ -36,6 +36,10 @@ const COMMAND_ALIASES = {
   translate: 'translate',
   tr: 'translate',
   tts: 'tts',
+  voices: 'tts',
+  ttsvoices: 'tts',
+  ttsvoice: 'tts',
+  setvoice: 'tts',
   welcome: 'welcome',
 };
 
