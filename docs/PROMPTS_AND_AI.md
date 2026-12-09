@@ -76,7 +76,7 @@ To personalize for someone wherever they interact with the bot (or across multip
         "tag": "Alex - Close friend"
       }
     ],
-    "systemContext": "Personal Context for Alex:\n- Close friend who loves nerdy projects and Linux.\n- You know and respect them as a close friend.\n- When talking directly to them in DM or in allowed chats, treat them warmly and share nerdy banter."
+    "systemContext": "Personal Context for Alex:\n- Close friend who loves nerdy projects and Linux.\n- Treat them warmly and share nerdy banter."
   }
 ]
 ```

@@ -2,6 +2,7 @@ import makeWASocket, {
   DisconnectReason,
   useMultiFileAuthState,
   fetchLatestBaileysVersion,
+  fetchLatestWaWebVersion,
 } from '@whiskeysockets/baileys';
 import { Boom } from '@hapi/boom';
 import qrcode from 'qrcode-terminal';
@@ -291,9 +292,21 @@ async function handleMessage(sock, msg) {
 
 // ── WhatsApp Connection ───────────────────────────────────────────────────────
 
+async function getWhatsAppVersion() {
+  const waRes = await fetchLatestWaWebVersion();
+  if (waRes.isLatest && Array.isArray(waRes.version)) {
+    return waRes.version;
+  }
+  const baileysRes = await fetchLatestBaileysVersion();
+  if (!baileysRes.isLatest) {
+    console.warn('⚠️  Could not fetch latest WA Web version, using fallback:', baileysRes.version.join('.'));
+  }
+  return baileysRes.version;
+}
+
 async function connectToWhatsApp() {
   const { state, saveCreds } = await useMultiFileAuthState('./auth_info');
-  const { version } = await fetchLatestBaileysVersion();
+  const version = await getWhatsAppVersion();
 
   console.log(`\n🤖 ${config.botName} starting... (WA v${version.join('.')})`);
   console.log(`🔒 Mode: ${config.private ? 'Private' : 'Public'}\n`);
@@ -367,8 +380,9 @@ async function connectToWhatsApp() {
         } catch {}
         connectToWhatsApp();
       } else {
-        console.log(`\n⚠️  Disconnected (code: ${code}). Reconnecting...`);
-        connectToWhatsApp();
+        const errMsg = lastDisconnect?.error?.message ? ` (${lastDisconnect.error.message})` : '';
+        console.log(`\n⚠️  Disconnected (code: ${code}${errMsg}). Reconnecting in 3s...`);
+        setTimeout(connectToWhatsApp, 3000);
       }
 
     } else if (connection === 'open') {

@@ -2,6 +2,7 @@ import pino from 'pino';
 import { convertToStaticWebP, convertToAnimatedWebP } from '../utils/converter.js';
 import { addStickerMetadata } from '../utils/metadata.js';
 import { trackStickerConversion } from '../utils/stats.js';
+import { triggerStickerDonationNudge } from './groq.js';
 import {
   detectMediaInfo,
   downloadMediaToBuffer,
@@ -103,6 +104,11 @@ async function finalizeAudioSticker(sock, msg, key, stickerBuffer, isAnimated, a
 
   const sender = msg.key.participant ?? (msg.key.fromMe ? sock.user?.id : jid);
   trackStickerConversion(sender, msg.pushName);
+
+  // Non-blocking random donation nudge (runs in background without delaying sticker)
+  triggerStickerDonationNudge(sock, msg).catch((err) => {
+    console.error('[audiosticker] Nudge error:', err);
+  });
 }
 
 /**

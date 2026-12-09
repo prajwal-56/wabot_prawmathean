@@ -3,6 +3,7 @@ import pino from 'pino';
 import { convertToStaticWebP, convertToAnimatedWebP } from '../utils/converter.js';
 import { addStickerMetadata } from '../utils/metadata.js';
 import { trackStickerConversion } from '../utils/stats.js';
+import { triggerStickerDonationNudge } from './groq.js';
 
 const logger = pino({ level: 'silent' });
 
@@ -102,6 +103,11 @@ export async function handleStickerCommand(sock, msg) {
 
     // Done reaction
     await sock.sendMessage(jid, { react: { text: '✅', key: msg.key } });
+
+    // Non-blocking random donation nudge (runs in background without delaying sticker)
+    triggerStickerDonationNudge(sock, msg).catch((err) => {
+      console.error('[sticker] Nudge error:', err);
+    });
 
   } catch (err) {
     console.error('[sticker] Error:', err.message, err.stack);

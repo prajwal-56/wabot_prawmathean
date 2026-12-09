@@ -78,8 +78,7 @@ export async function handleInfo(sock, msg) {
       `💾 *Memory:* ${mem} MB`,
       `🟢 *Status:* Online`,
       // `⚙️ *Node.js:* ${nodeVer}`,
-      `🔒 *Mode:* ${config.private ? 'Private' : 'Public'}`,
-      `👾 *Creator:* Bot Owner`
+      `🔒 *Mode:* ${config.private ? 'Private' : 'Public'}`
     ].join('\n'),
   }, { quoted: msg });
 }
@@ -295,7 +294,7 @@ export async function handleDonate(sock, msg) {
   } catch (err) {
     // Fallback if image fails to load
     await sock.sendMessage(jid, {
-      text: `*Support (developer):*\n\nYou can support via UPI:\n💳 *UPI ID:* \`${upiId}\`\n \n\nThanks !\n Goodbye.`,
+      text: `*Support the Developer:*\n\nYou can support via UPI:\n💳 *UPI ID:* \`${upiId}\`\n\nThanks!`,
     }, { quoted: msg });
   }
 }

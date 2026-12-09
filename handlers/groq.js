@@ -800,13 +800,13 @@ export async function handleGroq(sock, msg, promptInput) {
     // Identify sender
     const senderJid = msg.key.participant ?? (msg.key.fromMe ? sock.user?.id : jid);
     const senderName = msg.pushName?.trim() || '';
-    const isP = isOwner(senderJid) || (senderJid && config.ownerLid && senderJid.includes(config.ownerLid));
+    const isOwnerSender = isOwner(senderJid) || (senderJid && config.ownerLid && senderJid.includes(config.ownerLid));
 
     // Get any chat-specific or sender-specific custom context from prompts/custom_contexts.local.json
     const { speakerTag: customTag, systemContext: customGroupContext } = getChatContext(jid, senderJid, senderName);
 
     let speakerTag = '';
-    if (isP) {
+    if (isOwnerSender) {
       speakerTag = '[From: Bot Owner / Creator]';
     } else if (customTag) {
       speakerTag = customTag;
@@ -946,7 +946,7 @@ When asked to perform an action (make stickers, convert image to sticker, conver
       user: {
         jid: senderJid,
         name: senderName || null,
-        isOwner: isP,
+        isOwner: isOwnerSender,
       },
       chatJid: jid,
       model: config.groqModel || 'qwen/qwen3.8-27b',
@@ -1039,3 +1039,70 @@ export async function handleGroqStats(sock, msg) {
 
   await sock.sendMessage(jid, { text }, { quoted: msg });
 }
+
+// ── Occasional Random Rick Donation Nudge on Sticker Creation ───────────────
+const fallbackDonationNudges = [
+  "You seem to be having a blast spamming stickers, huh? Look, this thing doesn't run on fairy dust. The developer builds this stuff and hands it out for free, but keeping it alive actually takes time, effort, and money. If you're not completely broke, run `.donate` and throw some support.",
+  "Another sticker? Cute. You know a human developer spent actual sleepless hours building this bot for you to use for free, right? Run `.donate` to buy the developer a coffee or something so this thing stays running.",
+  "Enjoying the free sticker factory? Yeah, thought so. The developer who built this gives it to you for zero dollars, but maintaining servers isn't free. Drop `.donate` and show some love.",
+  "Look at you cranking out stickers like there's no tomorrow. How about you appreciate the developer behind this who's giving it away for free? Check `.donate` to help keep this alive.",
+  "You're making quite a collection of stickers there, huh? The creator coded this whole bot and gives it away for free. Don't be a freeloader forever—type `.donate` and support the work.",
+];
+
+/**
+ * Triggers an asynchronous, non-blocking Rick nudge about supporting/donating to the developer.
+ * Evaluates a 50% random chance and generates either an AI Rick quip or fallback.
+ * @param {object} sock
+ * @param {object} msg
+ */
+export async function triggerStickerDonationNudge(sock, msg) {
+  // 50% probability
+  if (Math.random() > 0.5) return;
+
+  const jid = msg?.key?.remoteJid;
+  if (!jid) return;
+
+  const senderJid = msg.key.participant ?? (msg.key.fromMe ? sock?.user?.id : jid);
+  const isOwnerSender = isOwner(senderJid) || (senderJid && config.ownerLid && senderJid.includes(config.ownerLid));
+  // Don't nudge the bot owner / creator himself
+  if (isOwnerSender) return;
+
+  const groq = getGroqClient();
+  let nudgeText = '';
+
+  if (groq) {
+    try {
+      const promptInstruction = `The user just generated a WhatsApp sticker using this bot. In your signature Rick Sanchez style (cynical, condescendingly casual, punchy WhatsApp message, strictly under 3 sentences), tell them:
+"You seem to be really enjoying making stickers, huh? Why don't you support/donate to the developer who built this bot and gives it to you for free? It takes actual effort and cost to maintain this thing."
+Remind them they can type \`.donate\` to support them. Keep it short, blunt, and stay in character as Rick.`;
+
+      const completion = await groq.chat.completions.create({
+        messages: [
+          { role: 'system', content: getBaseSystemPrompt() },
+          { role: 'user', content: promptInstruction },
+        ],
+        model: config.groqModel || 'qwen/qwen3.8-27b',
+        temperature: 0.85,
+        max_completion_tokens: 150,
+      });
+
+      nudgeText = completion.choices[0]?.message?.content?.trim();
+    } catch (err) {
+      console.warn('[groq] AI nudge failed, using fallback:', err.message);
+    }
+  }
+
+  if (!nudgeText) {
+    nudgeText = fallbackDonationNudges[Math.floor(Math.random() * fallbackDonationNudges.length)];
+  }
+
+  try {
+    const sent = await sock.sendMessage(jid, { text: nudgeText }, { quoted: msg });
+    if (sent?.key?.id) {
+      recordSentMsgId(sent.key.id);
+    }
+  } catch (err) {
+    console.error('[sticker-nudge] Failed to send nudge:', err.message);
+  }
+}
+
