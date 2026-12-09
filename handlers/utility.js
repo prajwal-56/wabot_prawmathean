@@ -434,7 +434,7 @@ export async function handleTTS(sock, msg, args) {
   try {
     parsed = parseTtsArgs(args);
   } catch (parseErr) {
-    await sock.sendMessage(jid, { text: `❌ ${parseErr.message}` }, { quoted: msg });
+    await sock.sendMessage(jid, { text: `This is it !\n❌ ${parseErr.message}` }, { quoted: msg });
     return;
   }
 
