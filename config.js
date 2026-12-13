@@ -33,6 +33,12 @@ export default {
   edgeTtsVoice: process.env.EDGE_TTS_VOICE || 'en-US-AndrewMultilingualNeural',
   edgeTtsBin:   process.env.EDGE_TTS_BIN || '',
 
+  // Imgflip API Configuration (https://imgflip.com/api)
+  imgflipUsername:             process.env.IMGFLIP_USERNAME || '',
+  imgflipPassword:             process.env.IMGFLIP_PASSWORD || '',
+  imgflipDidYouMeanTemplateId: process.env.IMGFLIP_DIDYOUMEAN_TEMPLATE_ID || '265415745',
+  imgflipDidYouMeanFont:       process.env.IMGFLIP_DIDYOUMEAN_FONT || 'arial',
+
   // Donation / Support UPI
   upiId: process.env.UPI_ID || '',
 

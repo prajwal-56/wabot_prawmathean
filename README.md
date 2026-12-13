@@ -159,6 +159,7 @@ You can provide custom memory and personalized rules for friends in DMs and mult
 | `certificate` | `certificate <name> <role>` | Generates a mock framed certificate. |
 | `qr` | `qr <text or url>` | Generates a scannable QR code image. |
 | `.thinksay` | `.thinksay [-s] "thought" "speech"` | Creates a "What you think vs What you say" meme image or sticker. |
+| `.didyoumean` | `.didyoumean [-s] "search" "did you mean"` | Generates a Google "Did you mean?" meme via Imgflip API (aliases: `.dym`, `.google`). |
 | `.gay` | `.gay [-s]` | Applies an authentic rainbow pride overlay over an image or sticker. |
 
 ### Social Media
@@ -282,6 +283,7 @@ wabot_prawmathean/
 │   ├── instagram.js           # Instagram reel & video downloader
 │   ├── certificate.js         # Certificate generator
 │   ├── thinksay.js            # Think vs Say meme generator
+│   ├── didyoumean.js          # Google "Did you mean?" meme generator (Imgflip)
 │   ├── petpet.js              # Animated patting generator
 │   ├── qr.js                  # QR code generator
 │   ├── fun.js                 # Reminders, calculator, 8ball, coin flip
@@ -298,6 +300,7 @@ wabot_prawmathean/
 │   ├── converter.js           # Image & animated WebP conversion
 │   ├── metadata.js            # Sticker EXIF metadata injection
 │   ├── stats.js               # Usage analytics & leaderboard
+│   ├── imgflip.js             # Imgflip meme API client
 │   └── tts.js                 # Edge TTS synthesis & voice preset manager
 ├── assets/                    # Static templates, fonts & donation QR
 ├── data/                      # Local persistent JSON stores (gitignored)

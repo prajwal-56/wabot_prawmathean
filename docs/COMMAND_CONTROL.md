@@ -74,6 +74,7 @@ The feature controller uses canonical aliasing so disabling a feature covers all
 | `insta`, `instagram` | `insta <url>`, `.insta <url>`. |
 | `pet`, `petpet` | `.pet`, `.petpet`. |
 | `thinksay`, `think` | `.thinksay`, `.think`. |
+| `didyoumean`, `dym`, `google` | `.didyoumean`, `.dym`, `.google`, bare `didyoumean`, `dym`. |
 | `gay`, `rainbow` | `.gay`, `.rainbow`. |
 | `remind`, `reminder` | `.remind`. |
 | `qr` | `qr <text>`, `.qr <text>`. |

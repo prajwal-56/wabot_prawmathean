@@ -43,6 +43,15 @@ GROQ_MODEL=qwen/qwen3.8-27b
 EDGE_TTS_VOICE=en-US-AndrewMultilingualNeural
 
 # ============================================================
+# Imgflip API (for .didyoumean meme generator)
+# ============================================================
+# Free account credentials from https://imgflip.com/signup
+IMGFLIP_USERNAME=your_imgflip_username
+IMGFLIP_PASSWORD=your_imgflip_password
+IMGFLIP_DIDYOUMEAN_TEMPLATE_ID=265415745
+IMGFLIP_DIDYOUMEAN_FONT=arial
+
+# ============================================================
 # Creator Donations / Support
 # ============================================================
 UPI_ID=your_upi_id@bank

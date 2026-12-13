@@ -27,6 +27,9 @@ const COMMAND_ALIASES = {
   petpet: 'petpet',
   thinksay: 'thinksay',
   think: 'thinksay',
+  didyoumean: 'didyoumean',
+  dym: 'didyoumean',
+  google: 'didyoumean',
   gay: 'gay',
   rainbow: 'gay',
   remind: 'remind',
@@ -41,6 +44,12 @@ const COMMAND_ALIASES = {
   ttsvoice: 'tts',
   setvoice: 'tts',
   welcome: 'welcome',
+  donars: 'donars',
+  donors: 'donars',
+  alldonars: 'donars',
+  alldonors: 'donars',
+  donarsall: 'donars',
+  donorsall: 'donars',
 };
 
 /**
