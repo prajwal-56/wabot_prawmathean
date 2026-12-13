@@ -34,7 +34,7 @@ import { initReminders } from './utils/reminderStore.js';
 // ── Handlers ──────────────────────────────────────────────────────────────────
 import { handleStickerCommand } from './handlers/sticker.js';
 import { handleAudioStickerCommand, handleAudioStickerSessionMessage } from './handlers/audiosticker.js';
-import { handlePing, handleAlive, handleInfo, handleStats, handleHelp, handleOwnerHelp, handleDonate, handleToImg, handlePublic, handlePrivate, handleMode, handleIgnore, handleUnignore, handleIgnoreList, handleDisable, handleEnable, handleDisabledList, handleWhoAmI, handleDisableCommand, handleEnableCommand, handleDisabledCommandsList } from './handlers/general.js';
+import { handlePing, handleAlive, handleInfo, handleStats, handleHelp, handleOwnerHelp, handleDonate, handleSupport, handleToImg, handlePublic, handlePrivate, handleMode, handleIgnore, handleUnignore, handleIgnoreList, handleDisable, handleEnable, handleDisabledList, handleWhoAmI, handleDisableCommand, handleEnableCommand, handleDisabledCommandsList } from './handlers/general.js';
 import { handleTagAll, handleKick, handlePromote, handleDemote } from './handlers/group.js';
 import { handleCertificate } from './handlers/certificate.js';
 import { handleQR } from './handlers/qr.js';
@@ -209,6 +209,11 @@ async function handleMessage(sock, msg) {
       case 'ownerhelp':
       case 'adminhelp':   await handleOwnerHelp(sock, msg);           break;
       case 'donate':      await handleDonate(sock, msg);              break;
+      case 'support':
+      case 'github':
+      case 'repo':
+      case 'source':
+      case 'opensource':  await handleSupport(sock, msg);             break;
       case 'donaradd':
       case 'donoradd':    await handleDonarAdd(sock, msg, args);        break;
       case 'donardel':

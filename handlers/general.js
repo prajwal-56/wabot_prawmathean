@@ -156,6 +156,7 @@ export async function handleHelp(sock, msg) {
       `› \`${p}info\` — Bot stats`,
       `› \`${p}stats\` — Usage statistics & user logs`,
       `› \`${p}donate\` — Support the creator (UPI)`,
+      `› \`${p}support\` / \`${p}github\` — GitHub repo & open-source support`,
       `› \`${p}donars\` — Top 5 supporters leaderboard`,
       `› \`${p}alldonars\` — View all supporters`,
       `› \`${p}help\` — This menu`,
@@ -222,6 +223,7 @@ export async function handleOwnerHelp(sock, msg) {
       `› \`${p}info\` — Bot stats`,
       `› \`${p}stats\` — Usage statistics & user logs`,
       `› \`${p}donate\` — Support the creator (UPI)`,
+      `› \`${p}support\` / \`${p}github\` — GitHub repo & open-source support`,
       `› \`${p}donars\` — Top 5 supporters leaderboard`,
       `› \`${p}alldonars\` — View all supporters`,
       `› \`${p}help\` — Public menu`,
@@ -309,6 +311,24 @@ export async function handleDonate(sock, msg) {
       text: `*Support the Developer:*\n\nYou can support via UPI:\n💳 *UPI ID:* \`${upiId}\`\n\nThanks!`,
     }, { quoted: msg });
   }
+}
+
+/** .support / .github / .repo — sends the GitHub repository link and contribution invite */
+export async function handleSupport(sock, msg) {
+  const jid = msg.key.remoteJid;
+  const repoUrl = config.repoUrl || 'https://github.com/prajwal-56/wabot_prawmathean';
+
+  await sock.sendMessage(jid, {
+    text: [
+      `*${config.botName} — Open Source & Support*`,
+      ``,
+      `*This bot's open source!*\n Feel free to raise an issue, fix an existing issue, contribute, or *star ⭐ the repo*:`,
+      ``,
+      `*GitHub:* ${repoUrl}`,
+      ``,
+      `_Every star, issue, and pull request helps improve the bot!_`,
+    ].join('\n'),
+  }, { quoted: msg });
 }
 
 /** .toimg — convert a quoted sticker back to PNG */

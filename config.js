@@ -39,8 +39,9 @@ export default {
   imgflipDidYouMeanTemplateId: process.env.IMGFLIP_DIDYOUMEAN_TEMPLATE_ID || '265415745',
   imgflipDidYouMeanFont:       process.env.IMGFLIP_DIDYOUMEAN_FONT || 'arial',
 
-  // Donation / Support UPI
-  upiId: process.env.UPI_ID || '',
+  // Donation / Support UPI & Open-Source Repo
+  upiId:   process.env.UPI_ID || '',
+  repoUrl: process.env.REPO_URL || 'https://github.com/prajwal-56/wabot_prawmathean',
 
   // PRIVATE MODE
   // true  → Only numbers in allowedNumbers (+ ownerNumber) can use the bot

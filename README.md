@@ -143,6 +143,7 @@ You can provide custom memory and personalized rules for friends in DMs and mult
 | `.info` | `.info` | System memory usage, uptime, and version. |
 | `.stats` | `.stats` | Total requests, user leaderboard, and sticker count. |
 | `.donate` | `.donate` | Creator's UPI donation QR code. |
+| `.support` / `.github` | `.support` | Open-source GitHub repository link & contribution info (aliases: `.repo`, `.source`, `.opensource`). |
 | `.help` | `.help` | Public command menu. |
 
 ### Media & View Once

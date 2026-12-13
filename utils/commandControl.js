@@ -50,6 +50,11 @@ const COMMAND_ALIASES = {
   alldonors: 'donars',
   donarsall: 'donars',
   donorsall: 'donars',
+  support: 'support',
+  github: 'support',
+  repo: 'support',
+  source: 'support',
+  opensource: 'support',
 };
 
 /**
