@@ -452,5 +452,7 @@ async function connectToWhatsApp() {
 connectToWhatsApp().catch(console.error);
 
 process.on('unhandledRejection', (err) => {
-  console.error('[unhandled]', err?.message ?? err);
+  const details = err?.output?.payload || err?.data ? { status: err?.output?.statusCode, data: err?.data, payload: err?.output?.payload } : undefined;
+  console.error('[unhandled]', err?.message ?? err, ...(details ? [JSON.stringify(details)] : []));
+  if (err?.stack) console.error(err.stack);
 });

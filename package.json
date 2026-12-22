@@ -10,7 +10,7 @@
   "dependencies": {
     "@hapi/boom": "^10.0.1",
     "@napi-rs/canvas": "^1.0.0",
-    "@whiskeysockets/baileys": "^6.7.9",
+    "@whiskeysockets/baileys": "^7.3.0",
     "groq-sdk": "^1.6.0",
     "instagram-url-direct": "^2.0.7",
     "jimp": "^1.6.0",
