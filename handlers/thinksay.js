@@ -1,88 +1,31 @@
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
-import { createCanvas, loadImage, GlobalFonts } from '@napi-rs/canvas';
+import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { convertToStaticWebP } from '../utils/converter.js';
 import { addStickerMetadata } from '../utils/metadata.js';
 import { trackStickerConversion } from '../utils/stats.js';
+import { drawMemeTextInBox } from '../utils/memeFonts.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const TEMPLATE_PATH = path.resolve(__dirname, '../assets/thinksay-template.png');
-
-// Register font if available
-const FONT_PATH = path.resolve(__dirname, '../assets/fonts/NotoSans-Bold.ttf');
-if (fs.existsSync(FONT_PATH)) {
-  GlobalFonts.registerFromPath(FONT_PATH, 'NotoSansMeme');
-}
 
 // Bounding boxes calibrated for assets/thinksay-template.png (613x500)
 const THINK_BOX = { x: 35, y: 135, width: 220, height: 215 };
 const SAY_BOX   = { x: 395, y: 135, width: 185, height: 185 };
 
 /**
- * Split text into lines that fit within maxWidth for a given font size
- */
-function wrapText(ctx, text, maxWidth) {
-  const words = text.split(/\s+/);
-  const lines = [];
-  let currentLine = '';
-
-  for (const word of words) {
-    const testLine = currentLine ? `${currentLine} ${word}` : word;
-    const testWidth = ctx.measureText(testLine).width;
-    if (testWidth <= maxWidth) {
-      currentLine = testLine;
-    } else {
-      if (currentLine) lines.push(currentLine);
-      currentLine = word;
-    }
-  }
-  if (currentLine) {
-    lines.push(currentLine);
-  }
-  return lines;
-}
-
-/**
  * Render wrapped & vertically/horizontally centered text inside a box
+ * (supports Malayalam & other Indic scripts, RTL, CJK, and color emojis)
  */
 function drawTextInBox(ctx, text, box) {
-  if (!text) return;
-
-  const fontFam = GlobalFonts.has('NotoSansMeme') ? 'NotoSansMeme' : 'sans-serif';
-  let fontSize = 28;
-  const minFontSize = 11;
-  let lines = [];
-  let lineHeight = fontSize * 1.25;
-
-  // Dynamically shrink font size until text fits within box height & width
-  while (fontSize >= minFontSize) {
-    ctx.font = `bold ${fontSize}px ${fontFam}`;
-    lineHeight = fontSize * 1.25;
-    lines = wrapText(ctx, text, box.width);
-    const totalHeight = lines.length * lineHeight;
-
-    const maxLineWidth = Math.max(...lines.map(line => ctx.measureText(line).width));
-    if (totalHeight <= box.height && maxLineWidth <= box.width) {
-      break;
-    }
-    fontSize -= 1.5;
-  }
-
-  ctx.font = `bold ${fontSize}px ${fontFam}`;
-  ctx.fillStyle = '#111827';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-
-  const totalBlockHeight = lines.length * lineHeight;
-  let startY = box.y + (box.height - totalBlockHeight) / 2 + lineHeight / 2;
-  const centerX = box.x + box.width / 2;
-
-  for (const line of lines) {
-    ctx.fillText(line, centerX, startY);
-    startY += lineHeight;
-  }
+  drawMemeTextInBox(ctx, text, box, {
+    maxFontSize: 28,
+    minFontSize: 11,
+    fontStep: 1.5,
+    lineHeightFactor: 1.25,
+  });
 }
 
 /**
