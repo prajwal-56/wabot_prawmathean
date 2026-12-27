@@ -43,6 +43,7 @@ import { handleWeather, handleTranslate, handleLanguages, handleDefine, handleGI
 import { handleInsta } from './handlers/instagram.js';
 import { handlePetpet } from './handlers/petpet.js';
 import { handleThinkSay } from './handlers/thinksay.js';
+import { handleDoge } from './handlers/doge.js';
 import { handleDidYouMean } from './handlers/didyoumean.js';
 import { handleGay } from './handlers/gay.js';
 import { handleGive } from './handlers/viewOnce.js';
@@ -82,7 +83,7 @@ async function handleMessage(sock, msg) {
 
   const prefixRe  = new RegExp(`^\\${config.prefix}`, 'i');
   // const BARE_CMDS = ['sticker', 'certify', 'certificate', 'qr', 'insta', 'pet', 'petpet', 'ai', 'groq', 'thinksay', 'think', 'gay', 'rainbow', 'give'];
-  const BARE_CMDS = ['sticker', 'audiosticker', 'as', 'asticker', 'stickeraudio', 'audiostick', 'astick', 'certify', 'certificate', 'qr', 'insta', 'pet', 'petpet', 'ai', 'groq', 'thinksay', 'think', 'didyoumean', 'dym', 'gay', 'rainbow'];
+  const BARE_CMDS = ['sticker', 'audiosticker', 'as', 'asticker', 'stickeraudio', 'audiostick', 'astick', 'certify', 'certificate', 'qr', 'insta', 'pet', 'petpet', 'ai', 'groq', 'thinksay', 'think', 'doge', 'didyoumean', 'dym', 'gay', 'rainbow'];
   const isBareCmd = BARE_CMDS.some(cmd => new RegExp(`^${cmd}(\\s|$)`, 'i').test(text));
 
   // Natural conversational triggers for Groq AI: "hey rick" (or "hey ricke", "rick", "yo", "hey p" fallback)
@@ -301,6 +302,7 @@ async function handleMessage(sock, msg) {
       case 'petpet':      await handlePetpet(sock, msg);              break;
       case 'thinksay':
       case 'think':       await handleThinkSay(sock, msg, args);      break;
+      case 'doge':        await handleDoge(sock, msg, args);          break;
       case 'didyoumean':
       case 'dym':
       case 'google':      await handleDidYouMean(sock, msg);            break;

@@ -27,6 +27,7 @@ const COMMAND_ALIASES = {
   petpet: 'petpet',
   thinksay: 'thinksay',
   think: 'thinksay',
+  doge: 'doge',
   didyoumean: 'didyoumean',
   dym: 'didyoumean',
   google: 'didyoumean',

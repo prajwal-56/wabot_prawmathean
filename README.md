@@ -160,6 +160,7 @@ You can provide custom memory and personalized rules for friends in DMs and mult
 | `certificate` | `certificate <name> <role>` | Generates a mock framed certificate. |
 | `qr` | `qr <text or url>` | Generates a scannable QR code image. |
 | `.thinksay` | `.thinksay [-s] "thought" "speech"` | Creates a "What you think vs What you say" meme image or sticker. |
+| `.doge` | `.doge [-s] <text>` | Creates a Doge meme image or sticker (supports emojis & multiple languages). |
 | `.didyoumean` | `.didyoumean [-s] "search" "did you mean"` | Generates a Google "Did you mean?" meme via Imgflip API (aliases: `.dym`, `.google`). |
 | `.gay` | `.gay [-s]` | Applies an authentic rainbow pride overlay over an image or sticker. |
 
@@ -284,6 +285,7 @@ wabot_prawmathean/
 │   ├── instagram.js           # Instagram reel & video downloader
 │   ├── certificate.js         # Certificate generator
 │   ├── thinksay.js            # Think vs Say meme generator
+│   ├── doge.js                # Doge meme generator
 │   ├── didyoumean.js          # Google "Did you mean?" meme generator (Imgflip)
 │   ├── petpet.js              # Animated patting generator
 │   ├── qr.js                  # QR code generator
