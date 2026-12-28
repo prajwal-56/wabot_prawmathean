@@ -53,6 +53,7 @@ import {
   handleAutoDL,
   handleAutoDLConfig,
 } from './handlers/downloader.js';
+import { handleImg } from './handlers/imageSearch.js';
 import { handlePetpet } from './handlers/petpet.js';
 import { handleThinkSay } from './handlers/thinksay.js';
 import { handleDoge } from './handlers/doge.js';
@@ -95,7 +96,7 @@ async function handleMessage(sock, msg) {
 
   const prefixRe  = new RegExp(`^\\${config.prefix}`, 'i');
   // const BARE_CMDS = ['sticker', 'certify', 'certificate', 'qr', 'insta', 'pet', 'petpet', 'ai', 'groq', 'thinksay', 'think', 'gay', 'rainbow', 'give'];
-  const BARE_CMDS = ['sticker', 'audiosticker', 'as', 'asticker', 'stickeraudio', 'audiostick', 'astick', 'certify', 'certificate', 'qr', 'insta', 'reddit', 'dl', 'download', 'tiktok', 'pinterest', 'ytv', 'yta', 'pet', 'petpet', 'ai', 'groq', 'thinksay', 'think', 'doge', 'didyoumean', 'dym', 'gay', 'rainbow'];
+  const BARE_CMDS = ['sticker', 'audiosticker', 'as', 'asticker', 'stickeraudio', 'audiostick', 'astick', 'certify', 'certificate', 'qr', 'img', 'insta', 'reddit', 'dl', 'download', 'tiktok', 'pinterest', 'ytv', 'yta', 'pet', 'petpet', 'ai', 'groq', 'thinksay', 'think', 'doge', 'didyoumean', 'dym', 'gay', 'rainbow'];
   const isBareCmd = BARE_CMDS.some(cmd => new RegExp(`^${cmd}(\\s|$)`, 'i').test(text));
 
   // Natural conversational triggers for Groq AI: "hey rick" (or "hey ricke", "rick", "yo", "hey p" fallback)
@@ -324,6 +325,8 @@ async function handleMessage(sock, msg) {
       case 'ttsvoice':
       case 'setvoice':    await handleTtsVoice(sock, msg, args);      break;
       case 'ginfo':       await handleGInfo(sock, msg);               break;
+      case 'img':
+      case 'image':       await handleImg(sock, msg, args);           break;
       // ── Social Media & Multi-Platform Downloader ───────────────────────────
       case 'dl':
       case 'download':    await handleDownload(sock, msg, args);      break;

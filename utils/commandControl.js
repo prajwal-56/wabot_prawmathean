@@ -43,6 +43,8 @@ const COMMAND_ALIASES = {
   x: 'twitter',
   tw: 'twitter',
   autodl: 'autodl',
+  img: 'img',
+  image: 'img',
   pet: 'petpet',
   petpet: 'petpet',
   thinksay: 'thinksay',
