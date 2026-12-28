@@ -33,6 +33,10 @@ export default {
   edgeTtsVoice: process.env.EDGE_TTS_VOICE || 'en-US-AndrewMultilingualNeural',
   edgeTtsBin:   process.env.EDGE_TTS_BIN || '',
 
+  // Media Downloader Configuration (yt-dlp + Reddit JSON)
+  ytDlpBin:      process.env.YT_DLP_BIN || '',
+  downloadMaxMb: Number(process.env.DOWNLOAD_MAX_MB) || 100,
+
   // Imgflip API Configuration (https://imgflip.com/api)
   imgflipUsername:             process.env.IMGFLIP_USERNAME || '',
   imgflipPassword:             process.env.IMGFLIP_PASSWORD || '',

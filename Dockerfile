@@ -9,7 +9,7 @@ RUN apt-get update && \
     build-essential \
     python3 \
     python3-pip \
-    && pip3 install --no-cache-dir --break-system-packages edge-tts \
+    && pip3 install --no-cache-dir --break-system-packages edge-tts yt-dlp \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

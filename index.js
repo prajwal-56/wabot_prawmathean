@@ -40,7 +40,19 @@ import { handleCertificate } from './handlers/certificate.js';
 import { handleQR } from './handlers/qr.js';
 import { handleCalc, handleFlip, handleRoll, handleRemind, handle8Ball, handleChoose } from './handlers/fun.js';
 import { handleWeather, handleTranslate, handleLanguages, handleDefine, handleGInfo, handleTTS, handleVoices, handleTtsVoice } from './handlers/utility.js';
-import { handleInsta } from './handlers/instagram.js';
+import {
+  handleDownload,
+  handleInsta,
+  handleReddit,
+  handleYouTube,
+  handleYouTubeAudio,
+  handleTikTok,
+  handleFacebook,
+  handlePinterest,
+  handleTwitter,
+  handleAutoDL,
+  handleAutoDLConfig,
+} from './handlers/downloader.js';
 import { handlePetpet } from './handlers/petpet.js';
 import { handleThinkSay } from './handlers/thinksay.js';
 import { handleDoge } from './handlers/doge.js';
@@ -83,7 +95,7 @@ async function handleMessage(sock, msg) {
 
   const prefixRe  = new RegExp(`^\\${config.prefix}`, 'i');
   // const BARE_CMDS = ['sticker', 'certify', 'certificate', 'qr', 'insta', 'pet', 'petpet', 'ai', 'groq', 'thinksay', 'think', 'gay', 'rainbow', 'give'];
-  const BARE_CMDS = ['sticker', 'audiosticker', 'as', 'asticker', 'stickeraudio', 'audiostick', 'astick', 'certify', 'certificate', 'qr', 'insta', 'pet', 'petpet', 'ai', 'groq', 'thinksay', 'think', 'doge', 'didyoumean', 'dym', 'gay', 'rainbow'];
+  const BARE_CMDS = ['sticker', 'audiosticker', 'as', 'asticker', 'stickeraudio', 'audiostick', 'astick', 'certify', 'certificate', 'qr', 'insta', 'reddit', 'dl', 'download', 'tiktok', 'pinterest', 'ytv', 'yta', 'pet', 'petpet', 'ai', 'groq', 'thinksay', 'think', 'doge', 'didyoumean', 'dym', 'gay', 'rainbow'];
   const isBareCmd = BARE_CMDS.some(cmd => new RegExp(`^${cmd}(\\s|$)`, 'i').test(text));
 
   // Natural conversational triggers for Groq AI: "hey rick" (or "hey ricke", "rick", "yo", "hey p" fallback)
@@ -111,7 +123,15 @@ async function handleMessage(sock, msg) {
   const handledByWelcomeReply = await handleWelcomeReply(sock, msg);
   if (handledByWelcomeReply) return;
 
-  if (!prefixRe.test(text) && !isBareCmd && !groqNaturalMatch && !isReplyToBot) return;
+  // Check if this non-command message contains a downloadable URL (when AutoDL is enabled)
+  const isCandidateAutoDL =
+    !prefixRe.test(text) &&
+    !isBareCmd &&
+    !groqNaturalMatch &&
+    !isReplyToBot &&
+    /https?:\/\/\S+/i.test(text);
+
+  if (!prefixRe.test(text) && !isBareCmd && !groqNaturalMatch && !isReplyToBot && !isCandidateAutoDL) return;
 
   // Resolve sender JID
   const jid    = msg.key.remoteJid;
@@ -147,6 +167,20 @@ async function handleMessage(sock, msg) {
   // If the chat is disabled, only the bot owners can run commands in it
   // (such as .enable to restore the bot)
   if (isChatDisabled(jid) && !isSenderOwner) {
+    return;
+  }
+
+  // Handle AutoDL for plain messages containing supported media URLs
+  if (isCandidateAutoDL) {
+    if (isCommandDisabled('autodl') && !isSenderOwner) {
+      return;
+    }
+    try {
+      const triggered = await handleAutoDL(sock, msg, text);
+      if (triggered) trackRequest(sender, msg.pushName, 'autodl');
+    } catch (err) {
+      console.error('[router] Error in autodl:', err.message);
+    }
     return;
   }
 
@@ -290,8 +324,29 @@ async function handleMessage(sock, msg) {
       case 'ttsvoice':
       case 'setvoice':    await handleTtsVoice(sock, msg, args);      break;
       case 'ginfo':       await handleGInfo(sock, msg);               break;
-      // ── Social Media ───────────────────────────────────────────────────────
-      case 'insta':       await handleInsta(sock, msg, args);         break;
+      // ── Social Media & Multi-Platform Downloader ───────────────────────────
+      case 'dl':
+      case 'download':    await handleDownload(sock, msg, args);      break;
+      case 'insta':
+      case 'ig':
+      case 'instagram':   await handleInsta(sock, msg, args);         break;
+      case 'reddit':
+      case 'rd':          await handleReddit(sock, msg, args);        break;
+      case 'yt':
+      case 'ytv':
+      case 'video':       await handleYouTube(sock, msg, args);       break;
+      case 'yta':
+      case 'song':        await handleYouTubeAudio(sock, msg, args);  break;
+      case 'tiktok':
+      case 'tt':          await handleTikTok(sock, msg, args);        break;
+      case 'fb':
+      case 'facebook':    await handleFacebook(sock, msg, args);      break;
+      case 'pinterest':
+      case 'pin':         await handlePinterest(sock, msg, args);     break;
+      case 'twitter':
+      case 'x':
+      case 'tw':          await handleTwitter(sock, msg, args);       break;
+      case 'autodl':      await handleAutoDLConfig(sock, msg, args);  break;
       // ── AI ─────────────────────────────────────────────────────────────────
       case 'ai':
       case 'groq':        await handleGroq(sock, msg, args);          break;
