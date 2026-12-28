@@ -3,22 +3,26 @@ import { randomUUID } from 'crypto';
 /**
  * Injects WhatsApp sticker pack metadata (as an EXIF chunk) into a WebP buffer.
  *
- * This implementation is fully spec-compliant with the WebP Extended File Format:
- * https://developers.google.com/speed/webp/docs/riff_container#extended_file_format
+ * Uses the exact raw-TIFF EXIF format expected by WhatsApp mobile (Android & iOS)
+ * and used by raganork-md (`plugins/utils/mediaProcessors.js` -> `addExif`):
+ *  - NO "Exif\0\0" prefix (starts directly with little-endian TIFF header "II*\0")
+ *  - Custom WhatsApp TIFF tag 0x5741 ("AW", bytes 0x41 0x57 LE), type UNDEFINED (7)
+ *  - Value offset 0x16 (22 bytes), followed directly by UTF-8 JSON
  *
- * Rules enforced:
- *  1. If the WebP already has a VP8X chunk → set its EXIF flag (bit 3) and append EXIF.
- *  2. If the WebP is a simple VP8 or VP8L → inject a VP8X chunk with EXIF flag, then append EXIF.
- *  3. The EXIF chunk MUST appear after the image bitstream (VP8/VP8L/ANMF).
- *  4. Chunk sizes are 4-byte LE and chunk payloads are padded to even byte boundaries.
+ * Also enforces WebP Extended File Format rules:
+ *  - Strips/replaces any existing EXIF chunk (never creates duplicate EXIF chunks)
+ *  - Sets VP8X EXIF flag (bit 3, 0x08), preserving all other VP8X flags (e.g. ANIM/ALPH)
+ *  - Places EXIF after image bitstream chunks (and before XMP if present)
+ *  - Pads odd-length chunk payloads to even byte boundaries
  */
-export async function addStickerMetadata(webpBuffer, packName, authorName, isAnimated = false) {
+export async function addStickerMetadata(webpBuffer, packName, authorName, _isAnimated = false) {
   const json = JSON.stringify({
     'sticker-pack-id':        randomUUID(),
-    'sticker-pack-name':      packName,
-    'sticker-pack-publisher': authorName,
+    'sticker-pack-name':      packName ?? '',
+    'sticker-pack-publisher': authorName ?? '',
     'emojis':                 ['🎭'],
-    'is-animated':            isAnimated,
+    'android-app-store-link': '',
+    'ios-app-store-link':     '',
   });
 
   try {
@@ -31,42 +35,30 @@ export async function addStickerMetadata(webpBuffer, packName, authorName, isAni
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** VP8X flags byte (byte 0 of the 4-byte flags field at offset 20 in the file) */
-const VP8X_EXIF_FLAG = 0x08;  // bit 3
-const VP8X_ANIM_FLAG = 0x20;  // bit 5 (just for reference)
+/** VP8X flags byte (byte 0 of the 4-byte LE flags field) */
+const VP8X_EXIF_FLAG = 0x08; // bit 3 — EXIF metadata present
 
 /**
- * Builds the EXIF payload: "Exif\0\0" header + minimal TIFF IFD + JSON data.
- * The JSON is stored in UserComment tag (0x9286), type UNDEFINED.
+ * Builds WhatsApp's raw TIFF EXIF payload matching raganork-md's `addExif`:
+ *   Byte 0–1  : 49 49 ("II" = little-endian)
+ *   Byte 2–3  : 2A 00 (TIFF magic 42)
+ *   Byte 4–7  : 08 00 00 00 (IFD0 offset = 8)
+ *   Byte 8–9  : 01 00 (1 IFD entry)
+ *   Byte 10–11: 41 57 (tag 0x5741 = "AW", WhatsApp sticker metadata)
+ *   Byte 12–13: 07 00 (type 7 = UNDEFINED)
+ *   Byte 14–17: count = jsonBuf.length (UInt32LE)
+ *   Byte 18–21: 16 00 00 00 (value offset = 22 = 0x16)
+ *   Byte 22+  : UTF-8 JSON string
  */
 function buildExifPayload(jsonString) {
+  const exifAttr = Buffer.from([
+    0x49, 0x49, 0x2a, 0x00, 0x08, 0x00, 0x00, 0x00, 0x01, 0x00, 0x41, 0x57,
+    0x07, 0x00, 0x00, 0x00, 0x00, 0x00, 0x16, 0x00, 0x00, 0x00,
+  ]);
   const jsonBuf = Buffer.from(jsonString, 'utf8');
-
-  // TIFF structure (little-endian):
-  //   Byte 0–1 : 0x4949 (II = little-endian)
-  //   Byte 2–3 : 42 (TIFF magic)
-  //   Byte 4–7 : IFD0 offset from start of TIFF = 8
-  //   Byte 8–9 : number of IFD entries = 1
-  //   Byte 10–21: IFD entry (tag 2B + type 2B + count 4B + offset/value 4B)
-  //   Byte 22–25: next IFD offset = 0 (end)
-  //   Byte 26+  : JSON data
-  const DATA_OFFSET = 26;
-  const tiff = Buffer.alloc(DATA_OFFSET + jsonBuf.length);
-  let p = 0;
-  tiff.writeUInt16LE(0x4949, p); p += 2;         // byte order: LE
-  tiff.writeUInt16LE(42,     p); p += 2;         // TIFF magic
-  tiff.writeUInt32LE(8,      p); p += 4;         // IFD0 at byte 8
-
-  tiff.writeUInt16LE(1, p); p += 2;              // 1 entry
-  tiff.writeUInt16LE(0x9286,       p); p += 2;  // tag: UserComment
-  tiff.writeUInt16LE(7,            p); p += 2;  // type: UNDEFINED
-  tiff.writeUInt32LE(jsonBuf.length, p); p += 4; // count
-  tiff.writeUInt32LE(DATA_OFFSET,  p); p += 4;  // value offset (from TIFF start)
-  tiff.writeUInt32LE(0,            p); p += 4;  // next IFD = none
-  jsonBuf.copy(tiff, p);
-
-  // Prepend the Exif marker (6 bytes: "Exif" + two null bytes)
-  return Buffer.concat([Buffer.from([0x45, 0x78, 0x69, 0x66, 0x00, 0x00]), tiff]);
+  const exif = Buffer.concat([exifAttr, jsonBuf]);
+  exif.writeUInt32LE(jsonBuf.length, 14);
+  return exif;
 }
 
 /** Pack a WebP chunk: FourCC(4) + size-LE(4) + payload + optional pad byte */
@@ -78,72 +70,117 @@ function makeChunk(fourCC, payload) {
   return Buffer.concat([hdr, payload, pad]);
 }
 
+/** Parse all RIFF chunks inside a WebP buffer (starting at offset 12). */
+function parseWebpChunks(webpBuffer) {
+  const chunks = [];
+  let offset = 12;
+
+  while (offset + 8 <= webpBuffer.length) {
+    const fourCC = webpBuffer.toString('ascii', offset, offset + 4);
+    const size = webpBuffer.readUInt32LE(offset + 4);
+    const payloadStart = offset + 8;
+    const payloadEnd = payloadStart + size;
+
+    if (payloadEnd > webpBuffer.length) {
+      throw new Error(`Truncated WebP chunk "${fourCC}"`);
+    }
+
+    chunks.push({
+      fourCC,
+      payload: webpBuffer.subarray(payloadStart, payloadEnd),
+    });
+
+    offset = payloadEnd + (size % 2);
+  }
+
+  return chunks;
+}
+
+/** Read canvas dimensions from a VP8 or VP8L chunk payload. */
+function readCanvasSize(chunk) {
+  if (chunk.fourCC === 'VP8 ') {
+    if (chunk.payload.length < 10) throw new Error('Invalid VP8 chunk');
+    // Offset 3..5 is frame start code 0x9D 0x01 0x2A; offset 6/8 hold 14-bit width/height
+    return {
+      width: chunk.payload.readUInt16LE(6) & 0x3fff,
+      height: chunk.payload.readUInt16LE(8) & 0x3fff,
+    };
+  }
+  if (chunk.fourCC === 'VP8L') {
+    if (chunk.payload.length < 5) throw new Error('Invalid VP8L chunk');
+    // Offset 0 is signature 0x2F; bits 0-13 = width-1, bits 14-27 = height-1
+    const bits = chunk.payload.readUInt32LE(1);
+    return {
+      width: (bits & 0x3fff) + 1,
+      height: ((bits >> 14) & 0x3fff) + 1,
+    };
+  }
+  throw new Error(`Unsupported WebP chunk type: "${chunk.fourCC}"`);
+}
+
 /**
- * Spec-compliant EXIF injection into any WebP variant:
- *   - Simple VP8  → insert VP8X (with EXIF flag) + VP8 bitstream + EXIF chunk
- *   - Simple VP8L → insert VP8X (with EXIF flag) + VP8L bitstream + EXIF chunk
- *   - Extended VP8X (already has VP8X) → set EXIF flag in VP8X, append EXIF chunk
+ * Spec-compliant EXIF injection/replacement into any WebP variant:
+ *   - Removes any existing EXIF chunk(s) to prevent duplicates
+ *   - Ensures a VP8X chunk is first with EXIF flag (bit 3) set
+ *   - Inserts the new EXIF chunk after image/animation chunks (and before XMP if present)
  */
 function injectExif(webpBuffer, jsonString) {
   if (
-    webpBuffer.slice(0, 4).toString('ascii') !== 'RIFF' ||
-    webpBuffer.slice(8, 12).toString('ascii') !== 'WEBP'
-  ) throw new Error('Not a valid WebP buffer');
-
-  const exifPayload = buildExifPayload(jsonString);
-  const exifChunk   = makeChunk('EXIF', exifPayload);
-
-  const firstFourCC = webpBuffer.slice(12, 16).toString('ascii');
-
-  // ── Case 1: Already has VP8X ──────────────────────────────────────────────
-  if (firstFourCC === 'VP8X') {
-    // VP8X chunk payload starts at offset 20. Flags are bytes 0–3 of payload.
-    // We need to set bit 3 (EXIF) in byte 0 (since flags are stored LE).
-    const result = Buffer.from(webpBuffer); // clone — don't mutate the original
-    result[20] = result[20] | VP8X_EXIF_FLAG;  // set EXIF bit in VP8X flags
-
-    // Recompute RIFF size
-    const body    = result.slice(12);
-    const newSize = 4 + body.length + exifChunk.length;
-    result.writeUInt32LE(newSize, 4);
-
-    return Buffer.concat([result, exifChunk]);
+    !Buffer.isBuffer(webpBuffer) ||
+    webpBuffer.length < 20 ||
+    webpBuffer.toString('ascii', 0, 4) !== 'RIFF' ||
+    webpBuffer.toString('ascii', 8, 12) !== 'WEBP'
+  ) {
+    throw new Error('Not a valid WebP buffer');
   }
 
-  // ── Case 2: Simple VP8 or VP8L — need to inject VP8X first ───────────────
-  const imageBitstream = webpBuffer.slice(12);  // everything after RIFF/WEBP header
+  const parsedChunks = parseWebpChunks(webpBuffer);
+  if (parsedChunks.length === 0) throw new Error('WebP contains no chunks');
 
-  // Read canvas dimensions from the bitstream
-  let canvasW, canvasH;
-  if (firstFourCC === 'VP8 ') {
-    // VP8 bitstream: bytes 26–27 = width-1, bytes 28–29 = height-1
-    // (offset 12 [RIFF hdr] + 8 [chunk hdr] + 3 [frame tag] + 3 [start code] = 26)
-    canvasW = (webpBuffer.readUInt16LE(26) & 0x3FFF);
-    canvasH = (webpBuffer.readUInt16LE(28) & 0x3FFF);
-  } else if (firstFourCC === 'VP8L') {
-    // VP8L: signature byte at offset 20, then bitfield. Width stored as (bits 0-13)+1, height (bits 14-27)+1
-    const bits = webpBuffer.readUInt32LE(21);
-    canvasW = (bits & 0x3FFF) + 1;
-    canvasH = ((bits >> 14) & 0x3FFF) + 1;
-  } else {
-    throw new Error(`Unsupported WebP chunk type: "${firstFourCC}"`);
+  const exifChunk = makeChunk('EXIF', buildExifPayload(jsonString));
+  const outChunks = [];
+  let hasVp8x = false;
+
+  // Separate existing XMP chunk so EXIF is placed before XMP per WebP spec
+  const xmpChunks = [];
+
+  for (const chunk of parsedChunks) {
+    if (chunk.fourCC === 'EXIF') continue; // replace existing EXIF
+    if (chunk.fourCC === 'XMP ') {
+      xmpChunks.push(makeChunk(chunk.fourCC, chunk.payload));
+      continue;
+    }
+    if (chunk.fourCC === 'VP8X') {
+      const payload = Buffer.from(chunk.payload);
+      if (payload.length < 10) throw new Error('Invalid VP8X chunk');
+      payload[0] |= VP8X_EXIF_FLAG;
+      outChunks.push(makeChunk('VP8X', payload));
+      hasVp8x = true;
+      continue;
+    }
+    outChunks.push(makeChunk(chunk.fourCC, chunk.payload));
   }
 
-  // Build VP8X payload: 4-byte flags + 3-byte width-1 (LE) + 3-byte height-1 (LE)
-  const vp8xPayload = Buffer.alloc(10);
-  vp8xPayload.writeUInt32LE(VP8X_EXIF_FLAG, 0);       // flags: EXIF bit set
-  vp8xPayload.writeUIntLE(canvasW - 1, 4, 3);          // canvas width minus one
-  vp8xPayload.writeUIntLE(canvasH - 1, 7, 3);          // canvas height minus one
-  const vp8xChunk = makeChunk('VP8X', vp8xPayload);
+  if (!hasVp8x) {
+    const imageChunk = parsedChunks.find(c => c.fourCC === 'VP8 ' || c.fourCC === 'VP8L');
+    if (!imageChunk) {
+      throw new Error(`Unsupported WebP chunk layout: "${parsedChunks[0].fourCC}"`);
+    }
+    const { width, height } = readCanvasSize(imageChunk);
+    const vp8xPayload = Buffer.alloc(10);
+    vp8xPayload.writeUInt32LE(VP8X_EXIF_FLAG, 0);
+    vp8xPayload.writeUIntLE(width - 1, 4, 3);
+    vp8xPayload.writeUIntLE(height - 1, 7, 3);
+    outChunks.unshift(makeChunk('VP8X', vp8xPayload));
+  }
 
-  // New file: RIFF header + VP8X + original image bitstream + EXIF
-  const newBody = Buffer.concat([vp8xChunk, imageBitstream, exifChunk]);
-  const newRiffSize = 4 + newBody.length; // 4 for "WEBP" + body
+  outChunks.push(exifChunk, ...xmpChunks);
 
-  const newHeader = Buffer.alloc(12);
-  newHeader.write('RIFF', 0, 'ascii');
-  newHeader.writeUInt32LE(newRiffSize, 4);
-  newHeader.write('WEBP', 8, 'ascii');
+  const body = Buffer.concat(outChunks);
+  const header = Buffer.alloc(12);
+  header.write('RIFF', 0, 'ascii');
+  header.writeUInt32LE(4 + body.length, 4);
+  header.write('WEBP', 8, 'ascii');
 
-  return Buffer.concat([newHeader, newBody]);
+  return Buffer.concat([header, body]);
 }
